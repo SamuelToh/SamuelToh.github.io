@@ -240,8 +240,8 @@
     <article class="story"><div><h3>Security fixes that can't wait for a site visit</h3><p>AI is helping people find security holes faster than ever. So a fix has to reach devices in the field quickly, without breaking them.</p><p>We update them over the air. Each device downloads only what changed, so even one on a slow mobile connection can keep up.</p></div>
       <dl><dt>53.5 MB for a full update</dt><dd><div class="bar"></div></dd><dt>0.6 MB for only what changed</dt><dd><div class="bar after" style="--w:1.12%"></div></dd></dl></article>
     <div class="ota">
-      <div><h3>Quick is easy. Steady is harder.</h3><p>Nobody is standing next to the device if an update goes wrong. So it keeps two copies of its software, and only ever changes the spare one. Try to break it.</p>
-        <div class="send"><button id="otaGood">Send a fix</button><button id="otaBad">Send a broken one</button></div></div>
+      <div><h3>Quick is easy. Steady is harder.</h3><p>Picture a small device in a building far away. If an update breaks it, nobody is there to fix it. So it keeps two copies of its software: one running, one spare. Updates only go to the spare. Pick one and watch what happens.</p>
+        <div class="send"><button id="otaGood">Send a good update</button><button id="otaBad">Send a bad update</button></div></div>
       <div><div class="slots"><div class="slot run"><b>Running</b><div class="bits"></div><span>Version 1</span></div><div class="slot"><b>Spare</b><div class="bits"></div><span>Version 1</span></div></div>
         <p id="otaSay" aria-live="polite">The device is running version 1.</p></div>
     </div>
@@ -655,9 +655,9 @@ class SearchTree {
     say.textContent = "Only the changed squares are sent. The running copy isn't touched.";
     for (const c of changed) { bits(spare)[c].className = good ? "new" : "bad"; await wait(260); }
     name.textContent = `Version ${next}`; await wait(1500);
-    run(1 - live); say.textContent = `The device restarts on version ${next} and checks that it still works.`; await wait(2600);
-    if (good) { live = 1 - live; version = next; say.textContent = `All good. It keeps version ${next}, and the old copy becomes the spare.`; }
-    else { run(live); say.textContent = `Something's wrong, so it goes back to version ${version} by itself. No site visit needed.`; await wait(2200); name.textContent = old; }
+    run(1 - live); say.textContent = `It switches to version ${next} and checks that everything still works.`; await wait(2600);
+    if (good) { live = 1 - live; version = next; say.textContent = `It works, so version ${next} stays. The old copy is now the spare.`; }
+    else { run(live); say.textContent = `Version ${next} is broken, so it switches back to version ${version} by itself. Nobody has to drive out.`; await wait(2200); name.textContent = old; }
     bits(spare).forEach(b => b.className = ""); buttons.forEach(b => b.disabled = false);
   }
   buttons[0].onclick = () => send(true); buttons[1].onclick = () => send(false);
