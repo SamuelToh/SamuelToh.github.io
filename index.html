@@ -58,6 +58,7 @@
   .tile .front span { font-weight:500; line-height:1.2; }
   .back span { line-height:1.4; font-size:17px; }
 
+  .ai { padding:24px 0 72px; } .ai h2 { font-size:clamp(30px,3.4vw,44px); line-height:1.08; }
   .hard { padding:24px 0 88px; }
   .hard > p { max-width:62ch; margin:16px 0 0; font-size:20px; }
   .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:32px; }
@@ -66,8 +67,12 @@
   .stepTab span { display:block; margin-top:4px; font-size:25px; font-weight:900; letter-spacing:-.02em; }
   .stepTab:hover { background:var(--waste); }
   .stepTab[aria-pressed="true"] { background:var(--keep); color:#fff; }
-  #tree { display:block; width:100%; height:390px; margin-top:28px; }
-  .hard > #treeSay { min-height:96px; margin-top:20px; }
+  .panel { border:4px solid var(--keep); padding:24px 28px 20px; margin-bottom:28px; }
+  .target { display:flex; align-items:center; flex-wrap:wrap; min-height:44px; line-height:1.25; margin:0; font-size:25px; font-weight:900; letter-spacing:-.02em; }
+  .target b { min-width:44px; padding:5px 0; margin-left:12px; background:var(--keep); color:#fff; text-align:center; line-height:34px; }
+  #treeSay { max-width:76ch; min-height:64px; margin:14px 0 0; font-size:20px; }
+  #tree { display:block; width:100%; height:390px; margin-top:16px; }
+  @media (max-width:1000px) { #treeSay { min-height:96px; } }
   .hard .after { font-weight:700; }
 
   .limits { background:var(--ink); color:#fff; padding:80px 0; }
@@ -104,20 +109,14 @@
   .anim.seen .bar.after { width:var(--w); transition:width 1.4s cubic-bezier(.7,0,.2,1) .3s; }
 
   .story p + p { margin-top:12px; }
-  .ota { background:var(--blush); padding:36px; margin-top:48px; display:grid; grid-template-columns:1fr 1fr; gap:28px 56px; align-items:center; }
-  .ota p { margin:12px 0 0; }
-  .send { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
-  .send button { font:700 18px "Schibsted Grotesk",sans-serif; border:0; padding:14px 20px; cursor:pointer; background:var(--keep); color:#fff; }
-  .send #otaBad { background:var(--ink); }
-  .send button:disabled { opacity:.45; cursor:default; }
-  .slots { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  .slot { border:3px solid transparent; background:#fff; padding:14px; transition:border-color .3s; }
-  .slot.run { border-color:var(--keep); }
-  .slot b,.slot span { display:block; }
-  .bits { display:grid; grid-template-columns:repeat(8,1fr); gap:3px; margin:10px 0; }
-  .bits i { aspect-ratio:1; background:var(--keep); transition:background .3s; }
-  .bits i.new { background:var(--waste); } .bits i.bad { background:var(--ink); }
-  #otaSay { min-height:84px; font-weight:700; }
+  .ota { background:var(--blush); padding:44px 36px 36px; } .ota > p { margin:16px 0 0; max-width:68ch; font-size:20px; }
+  .send { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+  .send button,.picks button { font:700 18px "Schibsted Grotesk",sans-serif; border:0; padding:14px 20px; cursor:pointer; background:var(--keep); color:#fff; }
+  .send #jobBad,.picks button { background:var(--ink); } .send button:disabled,.picks button:disabled { opacity:.4; cursor:default; }
+  #team { display:block; width:100%; height:auto; margin-top:28px; background:#fff; } #team .sq { transition:fill .3s; }
+  #team .lab { font:700 17px "Schibsted Grotesk",sans-serif; fill:var(--ink); } #team .word { font:900 18px "Schibsted Grotesk",sans-serif; fill:#fff; }
+  #team .chip { font-size:10px; fill:#fff; }
+  .call { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-top:20px; } .call p { margin:0; font-size:20px; font-weight:700; min-height:1.6em; display:flex; align-items:center; } .picks { display:flex; gap:10px; flex:none; }
   .more { margin:56px 0 0; font-size:24px; font-weight:700; }
 
   .help { padding:0 0 96px; }
@@ -147,8 +146,8 @@
     .who .wrap,.own,.story { grid-template-columns:1fr; gap:24px; }
     .photo { width:160px; height:160px; justify-self:start; } .who,.own { padding:56px 0; } nav { gap:16px; }
     .limits { padding:56px 0; } .limits .row { grid-template-columns:minmax(0,1fr); gap:28px; margin-top:28px; } #lim { height:290px; order:-1; } .limits .text { min-height:380px; }
-    .steps { grid-template-columns:1fr 1fr; gap:8px; } #tree { height:300px; } .hard > #treeSay { min-height:186px; } .hard { padding:8px 0 56px; }
-    .ota { grid-template-columns:minmax(0,1fr); padding:28px 18px 22px; } .slot { padding:10px; }
+    .steps { grid-template-columns:1fr 1fr; gap:8px; } #tree { height:300px; } .panel { padding:18px 14px 14px; } .target { font-size:21px; min-height:54px; } .target b { min-width:38px; margin-left:8px; } #treeSay { min-height:218px; } .hard { padding:8px 0 56px; }
+    .ota { padding:28px 18px 22px; display:flex; flex-direction:column; } #team { order:1; margin-top:16px; } .call { display:block; scroll-margin-top:12px; } .call p { min-height:1.6em; } .picks { margin-top:10px; }
     .help { padding-bottom:56px; } .loop,.given { grid-template-columns:minmax(0,1fr); } .loop code { font-size:16px; } .loop { padding:28px 18px 22px; } .letters { gap:6px; } .letters button { flex:1; min-width:0; height:84px; font-size:30px; } .given { gap:36px; }
     .stage { height:270px; } .hunt { display:block; } .hunt p { min-height:84px; } .hunt div { justify-content:space-between; }
     .tile b { font-size:25px; } .front { padding:11px; } .tile .front span { font-size:15px; }
@@ -166,10 +165,10 @@
 </head>
 <body>
 <div class="wrap">
-  <header><strong>Samuel Toh</strong><nav><a href="#hard">Work</a><a href="#who">About</a><a href="#own">Project</a><a href="#help">Helping</a></nav></header>
+  <header><strong>Samuel Toh</strong><nav><a href="#agents">AI</a><a href="#hard">Work</a><a href="#who">About</a><a href="#own">Project</a><a href="#help">Helping</a></nav></header>
   <section class="hero">
     <h1>Hi, I'm Sam. I make big systems run on less.</h1>
-    <p>Software architect in Brisbane, 20 years in. Flip a tile to see what I've done.</p>
+    <p>Software architect in Brisbane, 20 years in. These days I run <a href="#agents">a team of AI agents</a> too. Flip a tile to see what I've done.</p>
     <div class="stage" id="stageBox"><canvas id="stage" role="img" aria-label="2,800 small squares spelling SAM"></canvas></div>
     <div class="hunt"><p id="cap" aria-live="polite"></p><div><strong id="count"></strong><button id="all" aria-pressed="false">Show all</button></div></div>
     <ul class="sr" id="finds"></ul>
@@ -177,17 +176,28 @@
   </section>
 </div>
 
+<div class="wrap"><section class="ai" id="agents"><div class="ota">
+  <h2>I run a team of AI agents</h2>
+  <p>I manage them like people. Each one has a role, plenty of skills, and everything the team has learned so far. They bring me options. I use my professional judgement and make the call.</p>
+  <div class="send"><button id="jobGood">Give them a job</button><button id="jobBad">What if one gets it wrong?</button></div>
+  <svg id="team" role="img" aria-label="Small robots moving tasks across a board, collecting skills and memory, building, reviewing, then showing two designs to choose from"></svg>
+  <div class="call"><p id="jobSay" aria-live="polite"></p><div class="picks"><button id="pickA" disabled>Pick A</button><button id="pickB" disabled>Pick B</button></div></div>
+</div></section></div>
+
 <div class="wrap"><section class="hard" id="hard">
   <h2>The hardest problem I've solved</h2>
-  <p>Our API server used to be slow, because every search read the whole table. Here's the same search, for the number 2, at each stage of the fix.</p>
+  <p>Our API server used to be slow, because every search read the whole table. In 2019 I designed one that runs in memory, and I've kept making it better since.</p>
   <div class="steps">
-    <button class="stepTab" aria-pressed="false"><b>Read every row</b><span></span></button>
-    <button class="stepTab" aria-pressed="false"><b>Look up an exact match</b><span></span></button>
+    <button class="stepTab" aria-pressed="false"><b>Shrink the search space</b><span></span></button>
     <button class="stepTab" aria-pressed="false"><b>A tree that leans</b><span></span></button>
     <button class="stepTab" aria-pressed="false"><b>A tree that balances</b><span></span></button>
+    <button class="stepTab" aria-pressed="false"><b>Store it once</b><span></span></button>
   </div>
-  <canvas id="tree" role="img" aria-label="Fifteen numbered boxes showing how many checks each kind of search needs"></canvas>
-  <p id="treeSay" aria-live="polite"></p>
+  <div class="panel">
+    <p class="target" id="target"></p>
+    <p id="treeSay" aria-live="polite"></p>
+    <canvas id="tree" role="img" aria-label="Moving squares that show each idea: a search space shrinking, two search trees, and many copies becoming a few shared values"></canvas>
+  </div>
   <p class="after">With a million numbers, the long line could need a million checks. The balanced tree never needs more than about 40.</p>
   <p>Searching in memory is how the platform grew from a few thousand devices and data points to over a million, and could take on much bigger customers.</p>
 </section></div>
@@ -206,7 +216,7 @@
   <div>
     <h2>Who I am</h2>
     <p>I'm Sam, a software architect in Brisbane. I work on the software behind energy meters and EV chargers, and I've been doing that for over ten years.</p>
-    <p>I'm from Singapore. My first job was at Accenture, working on Project IRIN, the tax system for Singapore's Inland Revenue. After that I did my military service, then moved to Brisbane to study at QUT, finished my Master of IT with distinction, and built billing software for phone companies before I found my way into energy.</p>
+    <p>I'm from Singapore. My first job was at Accenture, working on Project IRIN, the tax system for Singapore's Inland Revenue. After that I did my military service, then moved to Brisbane to study at QUT, finished my Master of IT with distinction, and built billing software for telecoms before I found my way into energy.</p>
     <p>I've led a team of six developers and spent a year as acting CTO, but I never stopped writing code. The jobs I enjoy most are the ones where something is slow, expensive or keeps breaking, and nobody is sure why.</p>
     <p>I like to measure first. Once you can see how big a problem really is, the fix is often smaller than you expected.</p>
   </div>
@@ -235,20 +245,15 @@
 
   <section class="work" id="work">
     <h2>More problems I've shrunk</h2>
-    <article class="story"><div><h3>The missing setting that cost 110 MB a day</h3><p>An edit dropped one timeout setting, so a device hung up and redialled every minute. Putting it back fixed it.</p></div>
+    <article class="story"><div><h3>One missing line, 110 MB a day wasted</h3><p>Our fleet of IoT devices was burning through mobile data, up to 110 MB a day each. They kept dropping their connection and starting again every minute, all day long.</p><p>I traced it to one line that had gone missing from their settings. I put it back, and the waste stopped.</p></div>
       <dl><dt>110 MB a day before</dt><dd><div class="bar"></div></dd><dt>2.3 MB after</dt><dd><div class="bar after" style="--w:2.09%"></div></dd></dl></article>
     <article class="story"><div><h3>Security fixes that can't wait for a site visit</h3><p>AI is helping people find security holes faster than ever. So a fix has to reach devices in the field quickly, without breaking them.</p><p>We update them over the air. Each device downloads only what changed, so even one on a slow mobile connection can keep up.</p></div>
       <dl><dt>53.5 MB for a full update</dt><dd><div class="bar"></div></dd><dt>0.6 MB for only what changed</dt><dd><div class="bar after" style="--w:1.12%"></div></dd></dl></article>
-    <div class="ota">
-      <div><h3>Quick is easy. Steady is harder.</h3><p>Picture a small device in a building far away. If an update breaks it, nobody is there to fix it. So it keeps two copies of its software: one running, one spare. Updates only go to the spare. Pick one and watch what happens.</p>
-        <div class="send"><button id="otaGood">Send a good update</button><button id="otaBad">Send a bad update</button></div></div>
-      <div><div class="slots"><div class="slot run"><b>Running</b><div class="bits"></div><span>Version 1</span></div><div class="slot"><b>Spare</b><div class="bits"></div><span>Version 1</span></div></div>
-        <p id="otaSay" aria-live="polite">The device is running version 1.</p></div>
-    </div>
     <p class="more">And many more along the way, in 20 years of building software.</p>
   </section>
 </div>
-<footer><div class="wrap"><p>Got something that costs more than it should? Say hello!</p><div><span class="mail"><span class="point" aria-hidden="true">👉</span><a id="mail" href="#">hi (at) stoh (dot) dev</a></span><a href="https://linkedin.com/in/samuelyqtoh">LinkedIn</a><a href="https://github.com/SamuelToh">GitHub</a><a href="https://stackoverflow.com/users/4014291/samuel-toh">Stack Overflow</a><a href="https://eprints.qut.edu.au/view/person/Toh,_Yu_Quan_Samuel.html">Publications</a></div></div></footer>
+<footer><div class="wrap"><p>Got something that costs more than it should? Say hello!</p><div><span class="mail"><span class="point" aria-hidden="true">👉</span><a id="mail" href="#">hi (at) stoh (dot) dev</a></span><a href="https://linkedin.com/in/samuelyqtoh">LinkedIn</a><a href="https://github.com/SamuelToh">GitHub</a><a href="https://stackoverflow.com/users/4014291/samuel-toh">Stack Overflow</a><a href="https://eprints.qut.edu.au/view/person/Toh,_Yu_Quan_Samuel.html">Publications</a>
+    <a href="https://propertyxray.com.au">Property X-Ray</a></div></div></footer>
 
 <script>
 const N = 2800, GREEN = [12,107,71], PINK = [247,163,183], DARK = [11,61,44];
@@ -305,12 +310,12 @@ const drawHouses = (c, w, h) => {
 /* ---------- the achievements ---------- */
 const scenes = [
   { finds: [["61 KB an hour", "An idle VPN, just staying connected"], ["240 KB", "Every restart, every single night"], ["1 text message", "Turns the VPN back on when support needs it"], ["To the byte", "Checked against the phone carrier's records"]],
-    big: "89%", label: "less mobile data", text: "One field device went from about 2.8 MB a day to 0.3 MB. I tracked every byte, then removed what it didn't need.",
+    big: "89%", label: "less mobile data", text: "SIM data eats into the profit on every IoT device. I reworked the software and design of our field devices, and cut that from 2.8 MB a day to 0.3 MB.",
     steps: () => { const g = gridCells(N), col = i => rank[i] < 310 ? GREEN : PINK, full = place(g, col);
       return [{ say: "Each square is 1 KB. This is what the device used in a day: 2,800 of them.", at: full },
-              { say: "The pink was waste. About 310 squares are left, and the device still does the same job.", fall: true, at: i => rank[i] < 310 ? full(i) : { ...full(i), y: H + 60 + rank[i] % 90, a: 0 } }]; } },
+              { say: "The pink was waste. About 310 squares are left, and the devices still do the same job.", fall: true, at: i => rank[i] < 310 ? full(i) : { ...full(i), y: H + 60 + rank[i] % 90, a: 0 } }]; } },
   { finds: [["Lookup table", "\"Equals\" goes straight to the answer"], ["Balanced tree", "\"Bigger than\" takes about 40 checks, not a million"], ["Short memory", "Forgets the searches nobody repeats"]],
-    big: "1M+", label: "devices and data points", text: "I designed the fast in-memory search that took an energy platform from a few thousand devices and data points past a million. The full story is just below.",
+    big: "1M+", label: "devices and data points", text: "I designed and built a fast in-memory search engine. It took an energy platform from a limit of a few thousand devices and data points to over a million.",
     steps: () => { const g = gridCells(2500).sort((a, b) => Math.hypot(a.x - W / 2, a.y - H / 2) - Math.hypot(b.x - W / 2, b.y - H / 2)), at = place(g, i => i < 10 ? DARK : i % 9 ? GREEN : PINK);
       return [{ say: "Each square is about 400 devices and data points. It started with this many.", at: i => i < 10 ? at(i) : hidden(W / 2, H / 2) },
               { say: "And grew to over a million.", ripple: true, at }]; } },
@@ -321,7 +326,7 @@ const scenes = [
               { say: "So my software works out the missing part from what it does know.", hold: 1900, at: full },
               { say: "Then the files go off to billing, every day. Each square is about 8 apartments.", at: place(shapeCells(2250, drawTowers), (i, c) => Math.round(c.x / c.s) % 4 === 1 && Math.round(c.y / c.s) % 3 === 1 ? PINK : GREEN) }]; } },
   { finds: [["Modbus", "The language the chargers speak"], ["450+ sites", "In our first US project"], ["Cars too", "The platform later took in car data as well"]],
-    big: "2,000+", label: "EV chargers online", text: "On our first US project, I designed the first drivers that let the platform read and talk to more than 2,000 electric car chargers.",
+    big: "2,000+", label: "EV chargers online", text: "I designed the drivers for Blink and ChargePoint car chargers, so owners can turn them down when power costs the most, and pay less for it.",
     steps: () => [{ say: "Each square is one charger.", at: place(shapeCells(2000, drawBolt, true), i => rank[i] % 8 ? GREEN : PINK) }] },
   { finds: [["New country", "Helped set up the US business"], ["Insurers", "I answered their security questions"], ["Today", "Senior engineer, reporting to the CTO"]],
     big: "1 year", label: "as acting CTO", text: "I ran engineering while the CTO was on leave, and led the security questionnaires for insurers and US customers.",
@@ -506,62 +511,133 @@ class SearchTree {
 }
 
 (() => {
-  const box = document.getElementById("tree"), c = box.getContext("2d"), say = document.getElementById("treeSay"), tabs = [...document.querySelectorAll(".stepTab")];
-  const COUNT = 15, FIND = 2, BLUSH = "#FBD3DC", INKY = "#0B3D2C", ROSE = "#F7A3B7", LEAF = "#0C6B47";
-  const mixed = [7, 11, 3, 13, 5, 1, 9, 14, 6, 10, 2, 12, 4, 8, 15], falling = Array.from({ length: COUNT }, (_, i) => COUNT - i);
+  const box = document.getElementById("tree"), c = box.getContext("2d"), say = document.getElementById("treeSay"), target = document.getElementById("target"), tabs = [...document.querySelectorAll(".stepTab")];
+  const COUNT = 15, FIND = 2, BLUSH = "#FBD3DC", INKY = "#0B3D2C", ROSE = "#F7A3B7", LEAF = "#0C6B47", PALE = "#DCE9E3";
+  const font = (weight, size) => c.font = `${weight} ${size}px "Schibsted Grotesk", sans-serif`;
+
+  /* The search trees: the same numbers, high to low, with and without balancing. */
+  const falling = Array.from({ length: COUNT }, (_, i) => COUNT - i);
   const build = balanced => { const t = new SearchTree(balanced); falling.forEach(v => t.add(v)); return t; };
   const lean = build(false), even = build(true);
-  const steps = [
-    { frames: [null], look: mixed, wait: 0, text: "The old server read the whole table for every search. That's fine with a few thousand rows, and slow with a lot more. Watch it look for the number 2." },
-    { frames: [null], look: [FIND], wait: 0, text: "In 2019 I designed a search that runs in memory. It keeps a lookup table, so \"equals 2\" goes straight there. But \"bigger than 2\" still had to check every value." },
-    { frames: lean.frames, look: lean.path(FIND), wait: 150, text: "In 2024 we added a search tree: smaller goes left, bigger goes right. The first version missed a case. If numbers arrived from high to low, it grew into one long line." },
-    { frames: even.frames, look: even.path(FIND), wait: 230, text: "I made the tree fix its own shape on every add and every delete, and wrote tests that check it. Same numbers, same order, but now no branch can run off into a long line." }
-  ];
-  tabs.forEach((t, i) => t.querySelector("span").textContent = `${steps[i].look.length} ${steps[i].look.length === 1 ? "check" : "checks"}`);
 
-  const nodes = Array.from({ length: COUNT }, (_, i) => ({ v: i + 1, x: 0, y: 0, a: 0, k: 1 }));
-  let w, h, z, step = -1, frame = null, lit = [], links = [], raf = 0, jobs = [], auto = true;
+  /* The search space: 600 readings, really looked up through a map and a set. */
+  const MANY = 600, kinds = ["temperature", "power", "water", "gas", "humidity"], byKind = new Map(), byLevel = new Map();
+  const file = (map, key, i) => map.set(key, (map.get(key) || new Set()).add(i));
+  const readings = Array.from({ length: MANY }, (_, i) => { const r = { kind: kinds[i % 5], level: (i / 5 | 0) % 10 + 1, value: 18 + i * 7 % 97 / 10 }; file(byKind, r.kind, i); file(byLevel, r.level, i); return r; });
+  const warm = [...byKind.get("temperature")], near = warm.filter(i => byLevel.get(2).has(i)), hits = near.filter(i => readings[i].value > 24), cuts = [warm, near, hits];
+  const scatter = i => Math.sin(i + 1) * 43758.5 % 1, everyone = readings.map((_, i) => i).sort((a, b) => scatter(a) - scatter(b));
+  const HALF = MANY / 2, shared = ["0", "1", "24", "100"];
+
+  const steps = [
+    { kind: "space", big: `${MANY} to ${hits.length}`, target: "Looking for temperature, level 2, above 24°", text: "An idea from my PhD research: shrink the search space first. Each question goes to the structure that answers it best, and anything that can't match drops out." },
+    { kind: "tree", frames: lean.frames, look: lean.path(FIND), wait: 150, target: "Looking for the number <b>2</b>", text: "For \"above\" and \"below\" we added a search tree: smaller goes left, bigger goes right. The first version missed a case. If numbers arrived from high to low, it grew into one long line." },
+    { kind: "tree", frames: even.frames, look: even.path(FIND), wait: 230, balanced: true, target: "Looking for the number <b>2</b>", text: "I made the tree fix its own shape on every add and every delete, and wrote tests that check it. Same numbers, same order, but now no branch can run off into a long line." },
+    { kind: "share", big: `${HALF} to ${shared.length}`, target: `${HALF} readings, ${shared.length} common values`, text: "In a big system the same few values turn up everywhere. So I keep one copy of each, and everything points to it. Same data, much less memory." }
+  ];
+  tabs.forEach((t, i) => t.querySelector("span").textContent = steps[i].big || `${steps[i].look.length} checks`);
+
+  const nodes = Array.from({ length: COUNT }, (_, i) => ({ v: i + 1, x: 0, y: 0, a: 0 }));
+  const bits = Array.from({ length: MANY }, () => ({ x: 0, y: 0, s: 0, a: 0, to: { x: 0, y: 0, s: 0, a: 0 }, colour: ROSE, tag: "" }));
+  let w, h, z, step = 0, frame = null, lit = [], links = [], raf = 0, jobs = [], auto = true, stage = 0;
   const measure = () => { const r = box.getBoundingClientRect(), d = devicePixelRatio || 1; w = r.width; h = r.height; box.width = w * d; box.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); z = Math.min(44, w / COUNT * .88); };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(paint); };
+
+  /* ----- trees ----- */
   function aim() {
-    const slot = w / COUNT, deepest = frame ? Math.max(1, ...frame.map(f => f.depth)) : 0, gap = Math.min(z * 1.55, (h - z * 1.3) / deepest);
-    const top = frame ? Math.max(z * .65, (h - gap * deepest) / 2) : 0;
+    const slot = w / COUNT, deepest = Math.max(1, ...frame.map(f => f.depth)), gap = Math.min(z * 1.55, (h - z * 1.3) / deepest), top = Math.max(z * .65, (h - gap * deepest) / 2);
     nodes.forEach(n => {
-      const f = frame && frame.find(f => f.v === n.v), i = step === 0 ? mixed.indexOf(n.v) : n.v - 1;
-      n.on = !frame || !!f; n.red = f && f.red;
-      if (n.on && n.a < .02 && f) { n.x = slot * (n.v - .5); n.y = -z; }
-      n.tx = slot * (i + .5); n.ty = frame ? (f ? top + f.depth * gap : n.y) : h / 2;
+      const f = frame.find(f => f.v === n.v); n.on = !!f; n.red = f && f.red;
+      if (f && n.a < .02) { n.x = slot * (n.v - .5); n.y = -z; }
+      n.tx = slot * (n.v - .5); n.ty = f ? top + f.depth * gap : n.y;
     });
-    links = frame ? frame.filter(f => f.up).map(f => [nodes[f.v - 1], nodes[f.up - 1]]) : [];
-    if (!raf) raf = requestAnimationFrame(paint);
+    links = frame.filter(f => f.up).map(f => [nodes[f.v - 1], nodes[f.up - 1]]); wake();
   }
-  function paint() {
-    raf = 0; let busy = false; const pull = calm ? 1 : .17;
-    nodes.forEach(n => { const ta = n.on ? 1 : 0, tk = lit.includes(n.v) && n.v === FIND ? 1.28 : 1; [["x", n.tx], ["y", n.ty], ["a", ta], ["k", tk]].forEach(([p, to]) => { n[p] += (to - n[p]) * pull; if (Math.abs(to - n[p]) > .01) busy = true; }); });
-    c.clearRect(0, 0, w, h); c.lineWidth = Math.max(1.5, z / 14);
+  function paintTree() {
+    let busy = false; const pull = calm ? 1 : .17, { balanced } = steps[step];
+    nodes.forEach(n => [["x", n.tx], ["y", n.ty], ["a", n.on ? 1 : 0]].forEach(([p, to]) => { n[p] += (to - n[p]) * pull; if (Math.abs(to - n[p]) > .01) busy = true; }));
+    c.lineWidth = Math.max(1.5, z / 14);
     links.forEach(([a, b]) => { const on = lit.includes(a.v) && lit.includes(b.v); c.globalAlpha = Math.min(a.a, b.a); c.strokeStyle = on ? LEAF : "#A9BDB4"; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); });
-    c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 ${Math.max(11, z * .46)}px "Schibsted Grotesk", sans-serif`;
+    font(700, Math.max(11, z * .46));
     nodes.forEach(n => {
-      const seen = lit.includes(n.v), s = z * n.k, dark = seen || (step === 3 && !n.red);
-      c.globalAlpha = n.a; c.fillStyle = seen ? LEAF : step === 3 ? (n.red ? ROSE : INKY) : BLUSH; c.fillRect(n.x - s / 2, n.y - s / 2, s, s);
-      c.fillStyle = dark ? "#fff" : INKY; c.fillText(n.v, n.x, n.y + 1);
+      const seen = lit.includes(n.v); c.globalAlpha = n.a; c.fillStyle = seen ? LEAF : balanced ? (n.red ? ROSE : INKY) : BLUSH; c.fillRect(n.x - z / 2, n.y - z / 2, z, z);
+      c.fillStyle = seen || (balanced && !n.red) ? "#fff" : INKY; c.fillText(n.v, n.x, n.y + 1);
     });
-    c.globalAlpha = 1; if (busy) raf = requestAnimationFrame(paint);
+    if (lit.includes(FIND)) {
+      const phone = w < 640, n = nodes[FIND - 1], s = z * (phone && !balanced ? 1.15 : 1.5), size = Math.max(19, z * .62); c.globalAlpha = n.a;
+      [["#fff", 10], [INKY, 4], [LEAF, -4]].forEach(([f, more]) => { c.fillStyle = f; c.fillRect(n.x - (s + more) / 2, n.y - (s + more) / 2, s + more, s + more); });
+      c.fillStyle = "#fff"; font(900, z * .8); c.fillText(FIND, n.x, n.y + 1);
+      c.fillStyle = INKY; font(900, size); const half = c.measureText("Found!").width / 2;
+      // Beside the long line, above the balanced tree, and clear of the next box up on a phone.
+      if (!balanced) c.fillText("Found!", n.x + s / 2 + 12 + half, n.y + z * .4); else c.fillText("Found!", Math.max(half, n.x), n.y - (phone ? z * 2.7 : s / 2 + size * .85));
+    }
+    return busy;
   }
+
+  /* ----- squares: the search space and the shared values ----- */
+  const TOP = 62; // room for the labels
+  function pack(ids, biggest, put) {
+    const H = h - TOP - 34, cols = Math.min(ids.length, Math.ceil(Math.sqrt(ids.length * w / H))), rows = Math.ceil(ids.length / cols), s = Math.min(biggest, w / cols, H / rows), x = (w - s * cols) / 2, y = TOP + 30 + (H - s * rows) / 2;
+    ids.forEach((id, k) => put(bits[id], x + (k % cols + .5) * s, y + ((k / cols | 0) + .5) * s, s * .86));
+  }
+  const settle = () => bits.forEach(b => Object.assign(b, b.to));
+  // Even stages show who is left. Odd stages mark the next cut before the rest drop away.
+  function space(n) {
+    stage = n; const kept = n < 2 ? everyone : everyone.filter(i => cuts[(n >> 1) - 1].includes(i)), next = n % 2 ? cuts[n >> 1] : null;
+    bits.forEach(b => { b.tag = ""; b.to = { ...b.to, a: 0 }; });
+    pack(kept, [26, 40, 66, 96][n >> 1], (b, x, y, s) => { b.to = { x, y, s, a: 1 }; });
+    kept.forEach(i => { bits[i].colour = next ? (next.includes(i) ? LEAF : PALE) : n ? LEAF : ROSE; if (n > 3) bits[i].tag = `${Math.floor(readings[i].value)}°`; }); wake();
+  }
+  const home = k => { const s = Math.min(64, w / 6), gap = w / shared.length; return { x: gap * (k + .5), y: h - s / 2 - 4, s }; };
+  function share(n) {
+    stage = n; const H = h - TOP - 100, W = w, cols = Math.ceil(Math.sqrt(HALF * W / H / 1.9)), rows = Math.ceil(HALF / cols), cw = W / cols, s = Math.min(cw / 2.4, H / rows * .8);
+    for (let i = 0; i < HALF; i++) {
+      const x = (i % cols + .5) * cw, y = TOP + 6 + ((i / cols | 0) + .5) * H / rows, copy = bits[HALF + i], k = i * 7 % 13 % shared.length;
+      Object.assign(bits[i], { colour: LEAF, tag: "", k, to: { x: n ? x : x - s * .55, y, s, a: 1 } });
+      Object.assign(copy, { colour: ROSE, tag: "", to: n ? { ...home(k), s: s * .9, a: 0 } : { x: x + s * .55, y, s, a: 1 } });
+    } wake();
+  }
+  function labels(list) {
+    const cw = Math.min(210, (w - 8 * (list.length - 1)) / list.length), small = cw < 120;
+    list.forEach(([a, b, on], i) => { const x = i * (cw + 8); c.globalAlpha = 1; c.fillStyle = on ? INKY : PALE; c.fillRect(x, 0, cw, 48); c.fillStyle = on ? "#fff" : INKY; font(700, small ? 12 : 15); c.fillText(a, x + cw / 2, 16); font(900, small ? 13 : 17); c.fillText(b, x + cw / 2, 35); });
+  }
+  function paintSquares() {
+    let busy = false; const { kind } = steps[step];
+    if (kind === "share" && stage) { c.strokeStyle = LEAF; c.lineWidth = 1; for (let i = 0; i < HALF; i++) { const b = bits[i], t = home(b.k); c.globalAlpha = .16 * (1 - bits[HALF + i].a); c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(t.x, t.y - t.s / 2); c.stroke(); } }
+    bits.forEach((b, i) => {
+      const k = calm ? 1 : .09 + i % 7 * .008; ["x", "y", "s", "a"].forEach(p => { b[p] += (b.to[p] - b[p]) * k; if (Math.abs(b.to[p] - b[p]) > .02) busy = true; });
+      if (b.a < .03) return; c.globalAlpha = b.a; c.fillStyle = b.colour; c.fillRect(b.x - b.s / 2, b.y - b.s / 2, b.s, b.s);
+      if (b.tag && b.s > 24) { c.fillStyle = b.colour === PALE ? INKY : "#fff"; font(900, b.s * .36); c.fillText(b.tag, b.x, b.y + 1); }
+    });
+    if (kind === "space") {
+      labels([["temperature", "Map"], ["level 2", "Set"], ["above 24°", "Tree"]].map(([q, how], i) => [q, stage > i * 2 + 1 ? `${how}: ${cuts[i].length} left` : how, stage > i * 2]));
+      if (stage === 6) { const b = bits[hits[0]]; c.globalAlpha = 1; c.fillStyle = INKY; font(900, 27); c.fillText("Found!", w / 2, b.y - b.s / 2 - 24); }
+    } else {
+      labels([["Before", `${HALF} copies`, !stage], ["After", `${shared.length} shared`, !!stage]]);
+      shared.forEach((v, k) => { const t = home(k); c.globalAlpha = stage ? 1 : .25; c.fillStyle = INKY; c.fillRect(t.x - t.s / 2, t.y - t.s / 2, t.s, t.s); c.fillStyle = "#fff"; font(900, t.s * .38); c.fillText(v, t.x, t.y + 1); });
+    }
+    return busy;
+  }
+
+  function paint() { raf = 0; c.clearRect(0, 0, w, h); c.textAlign = "center"; c.textBaseline = "middle"; const busy = steps[step].kind === "tree" ? paintTree() : paintSquares(); c.globalAlpha = 1; if (busy) wake(); }
   const later = (fn, ms) => jobs.push(setTimeout(fn, ms));
   function play(i, instant) {
-    jobs.forEach(clearTimeout); jobs = []; step = i; lit = []; const s = steps[i];
-    tabs.forEach((t, k) => t.setAttribute("aria-pressed", String(k === i))); say.textContent = s.text;
-    if (instant) { frame = s.frames.at(-1); lit = [...s.look]; aim(); nodes.forEach(n => Object.assign(n, { x: n.tx, y: n.ty, a: n.on ? 1 : 0 })); return; }
-    if (s.wait) nodes.forEach(n => n.a = 0);
-    s.frames.forEach((f, k) => later(() => { frame = f; aim(); }, k * s.wait));
-    const ready = s.frames.length * s.wait + 900, pace = i === 0 ? 130 : 260;
-    s.look.forEach((v, k) => later(() => { lit = i === 1 ? [v] : [...lit, v]; aim(); }, ready + k * pace));
-    if (auto && i < 3) later(() => play(i + 1), ready + s.look.length * pace + 3600);
+    jobs.forEach(clearTimeout); jobs = []; step = i; lit = []; const s = steps[i]; let end;
+    tabs.forEach((t, k) => t.setAttribute("aria-pressed", String(k === i))); say.textContent = s.text; target.innerHTML = s.target;
+    if (s.kind === "tree") {
+      if (instant) { frame = s.frames.at(-1); lit = [...s.look]; aim(); nodes.forEach(n => Object.assign(n, { x: n.tx, y: n.ty, a: n.on ? 1 : 0 })); return; }
+      nodes.forEach(n => n.a = 0); s.frames.forEach((f, k) => later(() => { frame = f; aim(); }, k * s.wait));
+      const ready = s.frames.length * s.wait + 900; s.look.forEach((v, k) => later(() => { lit = [...lit, v]; aim(); }, ready + k * 260)); end = ready + s.look.length * 260;
+    } else {
+      const go = s.kind === "space" ? space : share, last = s.kind === "space" ? 6 : 1;
+      go(0); settle(); if (instant) { go(last); settle(); return; }
+      if (last === 1) { later(() => go(1), 1800); end = 3000; } else { let at = 1100; for (let n = 1; n <= last; n++) { later(() => go(n), at); at += n % 2 ? 800 : 1300; } end = at; }
+    }
+    if (auto && i < steps.length - 1) later(() => play(i + 1), end + 3600);
   }
   tabs.forEach((t, i) => t.onclick = () => { auto = false; play(i, calm); });
-  measure(); addEventListener("resize", () => { const old = w; measure(); if (w !== old && step >= 0) play(step, true); });
-  if (calm) play(3, true);
-  else { step = 0; aim(); new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); if (auto) play(0); } }, { threshold: .7 }).observe(box); }
+  measure(); addEventListener("resize", () => { const old = w; measure(); if (w !== old) play(step, true); });
+  if (calm) play(0, true);
+  else { play(0); jobs.forEach(clearTimeout); new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); if (auto) play(0); } }, { threshold: .7 }).observe(box); }
 })();
 
 /* ---------- the million-view answer, as boxes ---------- */
@@ -642,25 +718,95 @@ class SearchTree {
   measure(); show(0, true); addEventListener("resize", () => { const old = w; measure(); if (w !== old) show(at, true); });
 })();
 
-/* ---------- two copies: update the spare, try it, go back if it fails ---------- */
+/* ---------- the agent team: board, skills, memory, build, review, then two options for a person to pick ---------- */
 (() => {
-  const slots = [...document.querySelectorAll(".slot")], say = document.getElementById("otaSay"), buttons = [document.getElementById("otaGood"), document.getElementById("otaBad")];
-  const changed = [10, 11, 18, 19, 29, 37]; let live = 0, version = 1;
-  slots.forEach(s => s.querySelector(".bits").innerHTML = "<i></i>".repeat(48));
-  const bits = s => [...s.querySelectorAll("i")], wait = ms => new Promise(r => setTimeout(r, calm ? Math.min(ms, 900) : ms));
-  const run = i => slots.forEach((s, k) => { s.classList.toggle("run", k === i); s.querySelector("b").textContent = k === i ? "Running" : "Spare"; });
-  async function send(good) {
-    buttons.forEach(b => b.disabled = true);
-    const spare = slots[1 - live], next = version + 1, name = spare.querySelector("span"), old = name.textContent;
-    say.textContent = "Only the changed squares are sent. The running copy isn't touched.";
-    for (const c of changed) { bits(spare)[c].className = good ? "new" : "bad"; await wait(260); }
-    name.textContent = `Version ${next}`; await wait(1500);
-    run(1 - live); say.textContent = `It switches to version ${next} and checks that everything still works.`; await wait(2600);
-    if (good) { live = 1 - live; version = next; say.textContent = `It works, so version ${next} stays. The old copy is now the spare.`; }
-    else { run(live); say.textContent = `Version ${next} is broken, so it switches back to version ${version} by itself. Nobody has to drive out.`; await wait(2200); name.textContent = old; }
-    bits(spare).forEach(b => b.className = ""); buttons.forEach(b => b.disabled = false);
+  const $ = id => document.getElementById(id), svg = $("team"), picks = [$("pickA"), $("pickB")], starts = [$("jobGood"), $("jobBad")];
+  const INK = "#0B3D2C", LEAF = "#0C6B47", PINKY = "#F7A3B7", PALE = "#DCE9E3", OFF = [-46, 0, 46], COLUMNS = ["To do", "Doing", "Review", "Done"], ROLES = ["Design", "Build", "Test"];
+  const WIDE = { s: 1.3, w: 1000, h: 525, board: [28, 40, 324, 252], lead: 352, desk: [[450, 110], [580, 110], [710, 110]], mem: [580, 392], rev: [888, 95], call: [846, 412], card: 1.25, door: 1.25 };
+  const TALL = { s: 1, w: 340, h: 636, board: [14, 12, 312, 116], lead: 150, desk: [[58, 240], [170, 240], [282, 240]], mem: [82, 427], rev: [254, 376], call: [170, 584], card: 1, door: 1 };
+  let L, run = 0, lead, builders, reviewers, pieces, cells, lens, filled, cards, chips, mocks;
+  const el = (tag, at, into = svg) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in at) e.setAttribute(k, at[k]); into.append(e); return e; };
+  const text = (t, x, y, into = svg, c = "lab") => { const e = el("text", { x, y, "text-anchor": "middle", class: c }, into); e.textContent = t; return e; };
+  const place = (o, hop = 0) => o.g.setAttribute("transform", `translate(${o.x},${o.y - hop})${o.size ? ` scale(${o.size})` : ""}`);
+  const see = (o, a) => o.setAttribute("opacity", a);
+
+  function agent([x, y], body, glasses) {
+    const g = el("g", {}), o = { g, x, y, size: L.s };
+    [-12, 4].forEach(a => el("rect", { x: a, y: 12, width: 8, height: 8, fill: INK }, g));
+    el("rect", { x: -17, y: -16, width: 34, height: 29, fill: body }, g); el("rect", { x: -2, y: -24, width: 4, height: 8, fill: INK }, g);
+    if (glasses) [-13, 2].forEach(a => el("rect", { x: a, y: -9, width: 11, height: 10, fill: "#fff", stroke: INK, "stroke-width": 2.5 }, g));
+    [-9, 5].forEach(a => el("rect", { x: a, y: -6, width: 4, height: 5, fill: glasses ? INK : "#fff" }, g));
+    o.card = el("rect", { x: -7, y: -43, width: 14, height: 14, opacity: 0 }, g);
+    o.talk = el("g", { opacity: 0 }, g); el("rect", { x: -15, y: 30, width: 30, height: 25, fill: INK }, o.talk); el("path", { d: "M-6 31h12l-6-7z", fill: INK }, o.talk); o.word = text("", 0, 49, o.talk, "word");
+    place(o); return o;
   }
-  buttons[0].onclick = () => send(true); buttons[1].onclick = () => send(false);
+  const hold = (o, c) => { see(o.card, c ? 1 : 0); if (c) o.card.setAttribute("fill", c); };
+  const speak = (o, t) => { see(o.talk, t ? 1 : 0); o.word.textContent = t || ""; };
+  const spot = (i, col) => { const [x, y, w, h] = L.board, top = L === WIDE ? 40 : 28; return [x + w / 4 * (col + .5), y + top + (h - top) / 3 * (i + .5)]; };
+  function piece([x, y]) {
+    const g = el("g", { opacity: 0 }), o = { g, x, y }; o.sq = [0, 1, 2, 3].map(i => el("rect", { x: -16 + i % 2 * 17, y: -16 + (i >> 1) * 17, width: 15, height: 15, fill: INK, class: "sq" }, g)); place(o); return o;
+  }
+  /* a tiny picture of a web page, laid out one of two ways */
+  function mock(x, y, kind) {
+    const g = el("g", { opacity: 0 }), o = { g, x, y, size: L.card }, r = (x, y, width, height, fill) => el("rect", { x, y, width, height, fill }, g);
+    o.frame = el("rect", { x: -42, y: -31, width: 84, height: 62, fill: "#fff", stroke: INK, "stroke-width": 3 }, g); r(-42, -31, 84, 10, INK);
+    if (kind) { [-34, -9, 16].forEach(a => { r(a, -13, 19, 22, PINKY); r(a, 13, 19, 4, PALE); }); r(-34, 21, 69, 4, LEAF); }
+    else { r(-34, -13, 34, 38, LEAF); [-13, -5, 3].forEach(a => r(6, a, 28, 4, PALE)); r(6, 14, 20, 11, PINKY); }
+    o.tag = el("g", {}, g); el("rect", { x: 26, y: -44, width: 26, height: 24, fill: INK }, o.tag); o.word = text("AB"[kind], 39, -26, o.tag, "word"); place(o); return o;
+  }
+  function draw() {
+    svg.replaceChildren(); L = svg.clientWidth < 640 ? TALL : WIDE; svg.setAttribute("viewBox", `0 0 ${L.w} ${L.h}`);
+    const [bx, by, bw, bh] = L.board, [mx, my] = L.mem, [rx, ry] = L.rev, [cx, cy] = L.call;
+    el("rect", { x: bx, y: by, width: bw, height: bh, fill: "#fff", stroke: INK, "stroke-width": 4 });
+    COLUMNS.forEach((c, i) => { text(c, bx + bw / 4 * (i + .5), by + (L === WIDE ? 27 : 21)); if (i) el("path", { d: `M${bx + bw / 4 * i} ${by + 8}V${by + bh - 8}`, stroke: PALE, "stroke-width": 3 }); });
+    cards = [0, 1, 2].map(i => { const [x, y] = spot(i, 0), g = el("g", { opacity: 0 }), h = L === WIDE ? 44 : 20; el("rect", { x: -28, y: -h / 2, width: 56, height: h, fill: PINKY, class: "sq" }, g); el("rect", { x: -20, y: -2, width: 40 - i * 7, height: 4, fill: INK }, g); return { g, x, y }; }); cards.forEach(c => place(c));
+    chips = L.desk.map(([x, y], i) => { el("rect", { x: x - 42, y: y + 22, width: 84, height: 7, fill: INK }); text(ROLES[i], x, y - 28); return [..."◆●▲■✚"].map((t, n) => { const g = el("g", { opacity: 0, transform: `translate(${x - 34 + n * 17},${y - 57})` }); el("rect", { x: -7, y: -7, width: 14, height: 14, fill: [LEAF, INK][(n + i) % 2] }, g); text(t, 0, 4, g, "chip"); return g; }); });
+    el("path", { d: `M${mx - 66} ${my + 72}V${my - 52}a66 26 0 0 1 132 0V${my + 72}z`, fill: "#fff", stroke: INK, "stroke-width": 4 }); text("Memory", mx, my + 96); cells = [];
+    for (let i = 0; i < 35; i++) cells.push(el("rect", { x: mx - 52 + i % 7 * 15.2, y: my + 50 - (i / 7 | 0) * 21, width: 12, height: 15, fill: i < 16 ? LEAF : PALE, class: "sq" })); filled = 16;
+    el("rect", { x: rx - 70, y: ry + 22, width: 140, height: 7, fill: INK }); text("Review", rx, ry + (L === WIDE ? 160 : 138));
+    [-1, 1].forEach(d => el("rect", { x: cx + d * 62 * L.card - 44 * L.card, y: cy - 33 * L.card, width: 88 * L.card, height: 66 * L.card, fill: "none", stroke: PALE, "stroke-width": 3, "stroke-dasharray": "7 6" })); if (L === WIDE) text("Your call", cx, cy + 76);
+    pieces = cards.map((_, i) => piece(spot(i, 1))); mocks = [mock(cx - 62 * L.card, cy, 0), mock(cx + 62 * L.card, cy, 1)];
+    lead = agent([spot(0, 0)[0], L.lead], INK); if (L === TALL) { lead.size = .85; place(lead); } builders = L.desk.map(([x, y]) => agent([x, y + 66], LEAF)); reviewers = [-52, 0, 52].map(a => agent([rx + a, ry + 66], PINKY, true));
+    lens = { g: el("g", { opacity: 0 }), x: rx, y: ry }; el("circle", { r: 24, fill: "none", stroke: INK, "stroke-width": 5 }, lens.g); el("path", { d: "M17 17L31 31", stroke: INK, "stroke-width": 7 }, lens.g);
+  }
+  async function start(bad) {
+    const me = ++run, check = v => { if (me !== run) throw "stopped"; return v; }, all = f => Promise.all([0, 1, 2].map(f));
+    const wait = ms => new Promise(r => setTimeout(r, calm ? Math.min(ms, 900) : ms)).then(check), say = t => $("jobSay").textContent = t;
+    const go = (o, x, y, ms = 950, walk = true) => calm ? (o.x = x, o.y = y, place(o), Promise.resolve()) : new Promise(done => {
+      const sx = o.x, sy = o.y, t0 = performance.now(), f = t => { if (me !== run) return done(); const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; o.x = sx + (x - sx) * e; o.y = sy + (y - sy) * e; place(o, walk && k < 1 ? Math.abs(Math.sin(t / 75)) * 5 : 0); k < 1 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f);
+    }).then(check);
+    const [mx, my] = L.mem, [rx, ry] = L.rev, home = i => [L.desk[i][0], L.desk[i][1] + 66], door = i => [mx + OFF[i] * L.door, my - 104], colour = (p, i, c) => p.sq[i].setAttribute("fill", c);
+    /* the coordinator walks along the board and takes the cards with it */
+    const move = (col, who = [0, 1, 2]) => Promise.all([go(lead, spot(0, col)[0], L.lead, 800), ...who.map(i => go(cards[i], ...spot(i, col), 800, false))]);
+    const store = async i => { const a = builders[i]; hold(a, PINKY); await go(a, ...door(i), 800); hold(a); const c = cells[filled++]; c.setAttribute("fill", PINKY); await wait(450); c.setAttribute("fill", LEAF); await go(a, ...home(i), 800); };
+    const review = async wrong => {
+      lens.x = rx - 58; place(lens); see(lens.g, 1); reviewers.forEach(r => speak(r, "?")); await go(lens, rx + (wrong ? 0 : 58), ry, wrong ? 1200 : 1700, false); await wait(300);
+      if (wrong) { speak(reviewers[1], "!"); await wait(350); speak(reviewers[0], "!"); speak(reviewers[2], "!"); } else for (const r of reviewers) { speak(r, "✓"); await wait(220); }
+      see(lens.g, 0); await wait(600);
+    };
+    try {
+      starts.forEach(b => b.disabled = true); picks.forEach(b => b.disabled = true); draw(); if (L === TALL) document.querySelector(".call").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      say("New work on the board."); for (const c of cards) { see(c.g, 1); await wait(260); } await wait(500);
+      await move(1); say("Assigned."); pieces.forEach(p => see(p.g, 1)); await all(i => go(pieces[i], ...L.desk[i], 950, false));
+      say("Skills on."); for (let n = 0; n < 5; n++) { chips.forEach(c => see(c[n], 1)); await wait(170); } await wait(400);
+      say("What do we already know?"); await all(async i => { const c = cells[i * 5 + 1], a = builders[i]; await wait(i * 150); await go(a, ...door(i)); c.setAttribute("fill", PINKY); await wait(450); c.setAttribute("fill", LEAF); hold(a, LEAF); await go(a, ...home(i)); hold(a); });
+      say("Building."); await all(async i => { for (let n = 0; n < 4; n++) { await go(builders[i], ...home(i), 420 + i * 80); colour(pieces[i], n, bad && i === 1 && n === 2 ? PINKY : LEAF); if (n === 1 && i !== 1) await store(i); } });
+      say("Ready for review."); await Promise.all([move(2), ...pieces.map((p, i) => go(p, rx + OFF[i], ry, 1100, false))]); await review(bad);
+      if (bad) {
+        say("Not good enough. Back it goes."); await Promise.all([move(1, [1]), go(pieces[1], ...L.desk[1], 1000, false)]); reviewers.forEach(r => speak(r)); await go(builders[1], ...home(1), 700); colour(pieces[1], 2, LEAF); await wait(400);
+        say("Fixed. And remembered."); await store(1); say("Second look."); await Promise.all([move(2, [1]), go(pieces[1], rx, ry, 1000, false)]); await review(false);
+      }
+      reviewers.forEach(r => speak(r)); say("Reporting back."); const a = builders[0], [cx, cy] = L.call; hold(a, PINKY); await go(a, cx, cy - 58 * L.card, 1300); hold(a); for (const m of mocks) { see(m.g, 1); await wait(350); }
+      say("Two options. Your call."); if (L === WIDE) speak(lead, "?"); picks.forEach(b => b.disabled = false); starts.forEach(b => b.disabled = false);
+      picks.forEach((b, k) => b.onclick = async () => {
+        picks.forEach(x => x.disabled = true); speak(lead); const [win, lose] = [mocks[k], mocks[1 - k]]; see(lose.g, .25); win.frame.setAttribute("stroke", LEAF); win.frame.setAttribute("stroke-width", 7); win.word.textContent = "✓"; say(`${"AB"[k]} it is.`);
+        try { await Promise.all([move(3), go(a, ...home(0), 1300)]); cards.forEach(c => c.g.firstChild.setAttribute("fill", PALE)); say(`${"AB"[k]} it is. Shipped.`); } catch {}
+      });
+    } catch (e) { if (e !== "stopped") throw e; }
+  }
+  const reset = () => { run++; draw(); picks.forEach(b => b.disabled = true); starts.forEach(b => b.disabled = false); $("jobSay").textContent = "The team is ready."; };
+  starts[0].onclick = () => start(false); starts[1].onclick = () => start(true); reset();
+  addEventListener("resize", () => { if ((svg.clientWidth < 640 ? TALL : WIDE) !== L) reset(); });
 })();
 
 /* Built here so spam robots reading the page source don't find the address. */
