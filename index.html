@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samuel Toh, software architect in Brisbane</title>
+<meta name="description" content="Software architect in Brisbane. Twenty years of finding out why things are slow, expensive or broken, and fixing them.">
+<link rel="canonical" href="https://stoh.dev/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stoh.dev/">
+<meta property="og:title" content="Samuel Toh, software architect">
+<meta property="og:description" content="Software architect in Brisbane. Twenty years of finding out why things are slow, expensive or broken, and fixing them.">
+<meta property="og:image" content="https://stoh.dev/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0B3D2C; --keep:#0C6B47; --waste:#F7A3B7; --blush:#FDE9EE; --soft:#4C6B5F; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:#fff; color:var(--ink); font:400 18px/1.55 "Schibsted Grotesk",sans-serif; }
+  a { color:inherit; text-underline-offset:3px; }
+  a:focus-visible, button:focus-visible { outline:3px solid var(--ink); outline-offset:4px; }
+  .wrap { width:min(1180px,100% - 48px); margin:0 auto; }
+  header { display:flex; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; padding:22px 0; }
+  nav { display:flex; gap:22px; }
+  h1,h2,h3 { line-height:1.04; letter-spacing:-.025em; margin:0; text-wrap:balance; font-weight:900; }
+  h1 { font-size:clamp(36px,4.3vw,58px); }
+  h2 { font-size:clamp(32px,4vw,52px); }
+  h3 { font-size:25px; font-weight:700; line-height:1.15; }
+
+  .hero { padding:14px 0 72px; }
+  .hero > p { margin:12px 0 0; font-size:20px; }
+  .stage { height:clamp(280px,40vh,400px); margin-top:22px; }
+  .stage { position:relative; }
+  .stage canvas { display:block; width:100%; height:100%; touch-action:pan-y; cursor:none; }
+  .ping { position:absolute; width:26px; height:26px; margin:-13px; background:var(--ink); color:#fff; font:900 16px/26px "Schibsted Grotesk",sans-serif; text-align:center; outline:3px solid #fff; pointer-events:none; }
+  .ping::after { content:""; position:absolute; inset:0; border:2px solid var(--ink); animation:ping 2s ease-out infinite; }
+  @keyframes ping { to { transform:scale(2.3); opacity:0; } }
+  .hunt { display:flex; align-items:baseline; justify-content:space-between; gap:8px 24px; margin:14px 0 18px; }
+  .hunt p { margin:0; color:var(--soft); min-height:28px; }
+  .hunt div { display:flex; gap:18px; align-items:baseline; white-space:nowrap; }
+  .hunt strong { font-weight:700; }
+  .hunt button { border:0; background:none; padding:0; font:inherit; color:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+  .tiles { display:flex; gap:12px; perspective:1400px; }
+  .tile { flex:1 1 0; min-width:0; height:172px; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; transition:flex-grow .6s cubic-bezier(.3,.9,.3,1); }
+  .tile[aria-pressed="true"] { flex-grow:3.2; }
+  .turn { display:block; position:relative; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.3,1.3,.4,1); }
+  .tile[aria-pressed="true"] .turn { transform:rotateY(180deg); }
+  .tile:not([aria-pressed="true"]):hover .turn { transform:rotateY(18deg); }
+  .face { position:absolute; inset:0; padding:16px; display:flex; flex-direction:column; justify-content:space-between; backface-visibility:hidden; overflow:hidden; }
+  .front { background:var(--waste); }
+  .back { background:var(--keep); color:#fff; transform:rotateY(180deg); padding:18px 22px; }
+  .tile b { font-size:33px; font-weight:900; letter-spacing:-.03em; line-height:1; white-space:nowrap; }
+  .tile .front span { font-weight:500; line-height:1.2; }
+  .back span { line-height:1.4; font-size:17px; }
+
+  .hard { padding:24px 0 88px; }
+  .hard > p { max-width:62ch; margin:16px 0 0; font-size:20px; }
+  .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:32px; }
+  .stepTab { border:0; background:var(--blush); color:inherit; font:inherit; text-align:left; cursor:pointer; padding:14px 16px; line-height:1.25; }
+  .stepTab b { display:block; font-weight:700; }
+  .stepTab span { display:block; margin-top:4px; font-size:25px; font-weight:900; letter-spacing:-.02em; }
+  .stepTab:hover { background:var(--waste); }
+  .stepTab[aria-pressed="true"] { background:var(--keep); color:#fff; }
+  #tree { display:block; width:100%; height:390px; margin-top:28px; }
+  .hard > #treeSay { min-height:96px; margin-top:20px; }
+  .hard .after { font-weight:700; }
+
+  .limits { background:var(--ink); color:#fff; padding:80px 0; }
+  .limits .intro { max-width:60ch; margin:16px 0 0; font-size:20px; }
+  .limits .row { display:grid; grid-template-columns:1fr 1.25fr; gap:56px; margin-top:40px; align-items:center; }
+  .limits h3 { font-size:30px; color:var(--waste); }
+  .limits .row p { margin:14px 0 0; max-width:46ch; }
+  .limits .text { min-height:330px; display:flex; flex-direction:column; }
+  .limits .nav { margin-top:auto; padding-top:24px; display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+  .limits button { font:700 18px "Schibsted Grotesk",sans-serif; border:0; padding:14px 24px; cursor:pointer; background:var(--waste); color:var(--ink); }
+  .limits button:hover { background:#fff; }
+  .limits #limBack { background:none; color:#fff; padding:14px 0; text-decoration:underline; text-underline-offset:3px; }
+  .limits #limBack[hidden] { display:none; }
+  .limits button:focus-visible { outline-color:#fff; }
+  #lim { display:block; width:100%; height:380px; }
+
+  .who { background:var(--blush); padding:80px 0; }
+  .who .wrap { display:grid; grid-template-columns:260px 1fr; gap:56px; align-items:start; }
+  .photo { width:220px; height:220px; border-radius:50%; object-fit:cover; display:block; justify-self:center; }
+  .who p { max-width:62ch; margin:18px 0 0; font-size:20px; }
+
+  .own { padding:96px 0; display:grid; grid-template-columns:1fr 1fr; gap:24px 56px; align-items:end; }
+  .own h2 a { text-decoration-thickness:5px; text-underline-offset:9px; }
+  .own h2 a:hover { background:var(--waste); }
+  .own p { margin:0 0 12px; max-width:50ch; }
+
+  .work { padding:0 0 96px; }
+  .story { margin-top:48px; display:grid; grid-template-columns:1fr 1.25fr; gap:56px; align-items:center; }
+  .story p { margin:12px 0 0; max-width:48ch; }
+  .story dl { margin:0; } .story dt { font-weight:700; margin:0 0 6px; } .story dd { margin:0 0 18px; }
+  .bar { height:52px; background:var(--waste); }
+  .bar.after { background:var(--keep); width:var(--w); }
+  .anim .bar.after { width:100%; }
+  .anim.seen .bar.after { width:var(--w); transition:width 1.4s cubic-bezier(.7,0,.2,1) .3s; }
+
+  .story p + p { margin-top:12px; }
+  .ota { background:var(--blush); padding:36px; margin-top:48px; display:grid; grid-template-columns:1fr 1fr; gap:28px 56px; align-items:center; }
+  .ota p { margin:12px 0 0; }
+  .send { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .send button { font:700 18px "Schibsted Grotesk",sans-serif; border:0; padding:14px 20px; cursor:pointer; background:var(--keep); color:#fff; }
+  .send #otaBad { background:var(--ink); }
+  .send button:disabled { opacity:.45; cursor:default; }
+  .slots { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .slot { border:3px solid transparent; background:#fff; padding:14px; transition:border-color .3s; }
+  .slot.run { border-color:var(--keep); }
+  .slot b,.slot span { display:block; }
+  .bits { display:grid; grid-template-columns:repeat(8,1fr); gap:3px; margin:10px 0; }
+  .bits i { aspect-ratio:1; background:var(--keep); transition:background .3s; }
+  .bits i.new { background:var(--waste); } .bits i.bad { background:var(--ink); }
+  #otaSay { min-height:84px; font-weight:700; }
+  .more { margin:56px 0 0; font-size:24px; font-weight:700; }
+
+  .help { padding:0 0 96px; }
+  .help > p { max-width:62ch; margin:16px 0 0; font-size:20px; }
+  .loop { background:var(--blush); padding:36px; margin-top:32px; display:grid; grid-template-columns:auto 1fr; gap:28px 48px; align-items:center; }
+  .letters { display:flex; gap:10px; }
+  .letters button { width:78px; height:96px; border:0; padding:0; background:var(--waste); color:var(--ink); font:900 38px/1 "Schibsted Grotesk",sans-serif; cursor:pointer; transition:transform .25s, background .25s; }
+  .letters small { display:block; margin-top:10px; font-size:16px; font-weight:500; }
+  .letters button.on { background:var(--keep); color:#fff; transform:translateY(-8px); }
+  .loop code { font:700 19px/1.5 ui-monospace,Consolas,monospace; overflow-wrap:anywhere; }
+  .loop p { margin:12px 0 0; }
+  .given { display:grid; grid-template-columns:repeat(3,1fr); gap:48px; margin-top:52px; }
+  .given p { margin:12px 0 0; } .given ul { margin:12px 0 0; padding-left:20px; } .given li { margin-bottom:6px; }
+
+  footer { background:var(--ink); color:#fff; padding:56px 0; }
+  footer .wrap { display:flex; justify-content:space-between; align-items:end; gap:28px; flex-wrap:wrap; }
+  footer p { margin:0; font-size:26px; font-weight:700; max-width:24ch; line-height:1.2; }
+  footer div div { display:flex; flex-wrap:wrap; align-items:center; gap:10px 22px; }
+  footer a:focus-visible { outline-color:#fff; }
+
+  @media (max-width:1100px) {
+    .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; grid-auto-flow:dense; }
+    .tile { height:112px; } .tile[aria-pressed="true"] { grid-column:span 2; grid-row:span 2; height:232px; }
+    .tile:last-child[aria-pressed="true"] { grid-area:2/2/span 2/span 2; }
+  }
+  @media (max-width:820px) {
+    .who .wrap,.own,.story { grid-template-columns:1fr; gap:24px; }
+    .photo { width:160px; height:160px; justify-self:start; } .who,.own { padding:56px 0; } nav { gap:16px; }
+    .limits { padding:56px 0; } .limits .row { grid-template-columns:minmax(0,1fr); gap:28px; margin-top:28px; } #lim { height:290px; order:-1; } .limits .text { min-height:380px; }
+    .steps { grid-template-columns:1fr 1fr; gap:8px; } #tree { height:300px; } .hard > #treeSay { min-height:186px; } .hard { padding:8px 0 56px; }
+    .ota { grid-template-columns:minmax(0,1fr); padding:28px 18px 22px; } .slot { padding:10px; }
+    .help { padding-bottom:56px; } .loop,.given { grid-template-columns:minmax(0,1fr); } .loop code { font-size:16px; } .loop { padding:28px 18px 22px; } .letters { gap:6px; } .letters button { flex:1; min-width:0; height:84px; font-size:30px; } .given { gap:36px; }
+    .stage { height:270px; } .hunt { display:block; } .hunt p { min-height:84px; } .hunt div { justify-content:space-between; }
+    .tile b { font-size:25px; } .front { padding:11px; } .tile .front span { font-size:15px; }
+    .back { padding:16px; } .back span { font-size:16px; }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .tile,.turn,.letters button { transition:none; } .ping::after { animation:none; } }
+  .mail { white-space:nowrap; display:inline-flex; align-items:center; gap:14px; }
+  .point { display:inline-block; font-size:1.7em; line-height:1; }
+  @media (prefers-reduced-motion:no-preference) {
+    .point { animation:poke 2.4s ease-in-out infinite; }
+    .mail:hover .point,.mail:focus-within .point { animation-duration:.6s; }
+  }
+  @keyframes poke { 0%,60%,100% { transform:none; } 70%,90% { transform:translateX(8px); } 80% { transform:translateX(1px); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><strong>Samuel Toh</strong><nav><a href="#hard">Work</a><a href="#who">About</a><a href="#own">Project</a><a href="#help">Helping</a></nav></header>
+  <section class="hero">
+    <h1>Hi, I'm Sam. I make big systems run on less.</h1>
+    <p>Software architect in Brisbane, 20 years in. Flip a tile to see what I've done.</p>
+    <div class="stage" id="stageBox"><canvas id="stage" role="img" aria-label="2,800 small squares spelling SAM"></canvas></div>
+    <div class="hunt"><p id="cap" aria-live="polite"></p><div><strong id="count"></strong><button id="all" aria-pressed="false">Show all</button></div></div>
+    <ul class="sr" id="finds"></ul>
+    <div class="tiles" id="tiles"></div>
+  </section>
+</div>
+
+<div class="wrap"><section class="hard" id="hard">
+  <h2>The hardest problem I've solved</h2>
+  <p>Our API server used to be slow, because every search read the whole table. Here's the same search, for the number 2, at each stage of the fix.</p>
+  <div class="steps">
+    <button class="stepTab" aria-pressed="false"><b>Read every row</b><span></span></button>
+    <button class="stepTab" aria-pressed="false"><b>Look up an exact match</b><span></span></button>
+    <button class="stepTab" aria-pressed="false"><b>A tree that leans</b><span></span></button>
+    <button class="stepTab" aria-pressed="false"><b>A tree that balances</b><span></span></button>
+  </div>
+  <canvas id="tree" role="img" aria-label="Fifteen numbered boxes showing how many checks each kind of search needs"></canvas>
+  <p id="treeSay" aria-live="polite"></p>
+  <p class="after">With a million numbers, the long line could need a million checks. The balanced tree never needs more than about 40.</p>
+  <p>Searching in memory is how the platform grew from a few thousand devices and data points to over a million, and could take on much bigger customers.</p>
+</section></div>
+
+<section class="limits" id="limits"><div class="wrap">
+  <h2>Then every fix found a new limit</h2>
+  <p class="intro">Keeping everything in memory made search fast. It also gave us the next problem, and the one after that. Keep going to see how we solved each one, and what comes next.</p>
+  <div class="row">
+    <div class="text"><div aria-live="polite"><h3 id="limTitle"></h3><p id="limWhat"></p><p id="limFix"></p></div><div class="nav"><button id="limNext"></button><button id="limBack" hidden>Back</button></div></div>
+    <canvas id="lim" role="img"></canvas>
+  </div>
+</div></section>
+
+<section class="who" id="who"><div class="wrap">
+  <img class="photo" width="220" height="220" alt="Samuel Toh" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAGQAZADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6WpQKSnVieaFKBSU6gAoop1ABRRTsUAIBS0UoFABilxRRQAUYpcUtACYpaKXFACUUuBS0ANop1FADaKdRQA2inUmBQAlJinYpKAG4op1JigBKQilooAbSEU4ikoAbRTqbQA2inU2gBCKSnU2gBCKSnU2gBpGKKdTaAG0UppKQDaQinGkoAbSGlNFADaaetOpD0oAuAUtFKKYCgUUUooAWiilAoAUUUUoFAABS0UoFAABS0UoFACUuKWigAopcUtADcGlxS0UAJgUuBRg0uDQITApMCnYNJg0AJikwadRQMbRTqTFADcUlOooAbSEU4ikoAbSEU4ikoAbRSkUlADaKUikoAbQRmlIpKAG0hFONJQA2kNOPWkoAbSGloNIBtNp1IaAGnpSU6mnrQAhpKcelNpgXKdSCloAUCloHSigBQKWilAoAAKWilAoAAKWilAoAAKWilAoAAKWijFABS4pcUUCEwKWjFLikAlFLgUuBTAbRTsCkwKAEpMCnYpMUgExSU6jFMBtIRTsUlADaQinEUlAxtIRTiKSgBtIRTiKSgBtIRTiKSgBtIRS0UANptOpDQAlNp1IetADTSU6m0ANPWilPSkpANpDTj1pKAG009adSGgC7SjrSU4dKYBSikp1ABThSCloAKdSCloAUClopQKAAClopQKAAClopQKBCYp2KKKQBTHljjRndwAoyT6VxfxP8f2ngDwfJfuVe7k+SCInlmritE8bjTPAEvijxJqIa9KGdYGb5SCOFA9aaRcYNq56vJr+nBtqzqf3RnZuyoOpNV/DWunX4Li7hgkSzD7YJJRhpB3OPSvk66+Jev6ppMtpbtb2cevXB+aR/9Wmeo9q9i8FeNvDfhLSIYfEHjOG5njjw8oIEbAdABVOLNJUuVHtuKMGvLdb/AGg/hpodjHcy6z9p34wlsN5GfWnaf+0F8M9SgaS31k5UZCMmGP0qbMz5Jdj0+iuT8M/ELRPFkZOluY2BwUufkJ9x611Sl8Zk2D6Gglq247FNxTsg9CD9KKQhtIRTiKSmA2kIpxFJQMbSEU4ikoAbTTTqQ0AJTadSGgBp6UlOpp60AIaSnHpTaAG0h6U40lADaQ9aXvSHpQAlNp1IetADTSU6m0gEPWkPSlNJQBcHWnUgpaYCiloHSgdaAHDpQOtFKKAFpQKSnUAFOpBS0AAp1AoFAhQKWilApAAFQ3l1FY2Et1McJGpYmp68n+OvijUfD/g5Law25vT5JJ/hyOtNK5UI8zsfPnxq8Y3fjPxU865/s2wyiMPu5ryTUvFUs2kraSXk728Ywu5iQze1djruq2afDxtIlTymd2ZnPJdvXNeXb2vrBNNCpmPlHxyPrXTCDO+yirEN54gknKC2ErmP5EGT8g71UutcneP7PLdFj79qu2lhYrZTQTs63e7LMD94egqhLp9vH+8ZQfTnJArWyEmVpb2W4tzFuJPbaOa1NM1HUrHZ9myhH8TLVX7NAYg8c+Vxliq8rVZrko/yvcFR7dazki0z02y8f+I7R4nt9ZeKQDlkPIrXX4o+KbmT994r1OQj+FpWQV5RbBZI2mikdW77qmVdQU7luY5Af4WGanlDRnv/AIK+Omv+GtdT+2dTuryxbqu7ftH9a9+0/wDaO+Hd5b73u7mJgMkNEa+BI21a3mw/AfkcZH4Ct7TNU2lY7kiHnBZh1qXBEypQlufo34e8ceGPFFitzpGrW8oP8BcBh9RV+51/Q7ScQ3Or2UMjdEeZQT+tfBmi210Tutbs22TlJbeTJYe4HSusjguY40vrma11A52PDcOS+PUHNZuNjJ4ZX3PtG2u7W8j8y0uYp0/vRsGH6VKRXzz8G/E2kaPrcun3mptbNcn93bSNlQfTNfQZmhAXMqDd93LDn6VJz1IcjsOptOpDQQNNJTqbQA09aKU9KSgBtIacetJ2oAbTT1p1IaAEPSm06m0AIaSlPSkoAbSGnHrSdqQDaaetOpDQAh6U2nU2mBdHSl70DpSjrQAtKKSlHSgBadTR1p1ACilpB0pR1oAdSjrSUo6UCFpw6U0dadQAU6kFLSAQg7Tjg4r54+PmsqdU0rSL0ZtWBZ3HVW7V71q2s6bo1mZtQu4YFxn94wFfJ3xW8XaN4i8QiPTXWYKrA3Wcgewq4K7N6CvK54l4tdWtntI2EixsSklcJazzRXipF98HLGu11bTpHhIjyEJyOa5YWMn2hzESJSew7V2x0R1MS7zNO00aneBywqvEQqeYI9pwchj1qxb3+55rMxBA3Jb0xUGowrODdBmiwAqKO9FiUrFKSdM5Wcx8cqoqzHJfeVtgnBU/3utU0jMT/Njdt6Y61IgeWXP3SPQ1DRQyUX24q8pK96PJmjKvbztu96tvE8i4x8wHWgqGtlMrkDOOBSsBqabrYMaJewlmQ7NyCug+zwzXIdkVhtyA/WuZRJra0H7oT22c7sfMtdHo1/Z3jbI4z5gXAB6t7Gpe5ZZ0aO1srp7uzgvLeTkNIh+T8RXX21hPqVqz200fm7ctI5Iz9BWTaStEJITbbpRyoPT6/hW1pur2xuil1H5Eu3AkxhWoaQHPXOqalpl4I7khnjbCyR8Gpb3xZrepPHJ/wkOoJeWwzDG7naD2xirtzcwyPcpqkEE9qT8kzHbIv0HeufmG0+dYTQyxI3A6yH2IqeVAj2L4QfHweGpJrTxzLqV1PcEfvS4YRfga+sNE1vTfEWhwatpVws9rMu5WFfncsAnuGU6aly78li2Cld14A+JPibwDrcdtZX32nSy2GtmOY19cntWcomNWipax3PuakNcb4O+JGieLIlhDi0viB+4lOPM90/vCuzPSoONxa0Y2m06kPWgQ00lOPSm0ANPWg9KU9aSgBtIetLSGgBKbTqbQAhpKU9KSgBtIelKetB6UgG009adSHrQBdpRSUopgLTqaOtOoAUdaWkFKOtADqUUlKOlAC06mjrTqAFFLSDpTh1pCFoyACT2orC8W69a6B4auby5l8tEjLM/90etAJX0PAv2gPETNcGKK78m1CkZf+JvSvnQXSmVxK3lhV3EZ/mKv+PPFj+JfEd1f3MsslgJCYoieM+uK5eO1ubqJzJG/mTsP3vqnpXZCNkejCNo2L17qAMaQxk4HOfrRb2/lws0UW9ScE45FI1tFbalDCXD7Bhty9fStC3uZmuBA4Rc/fZBjiqQNHJXFjaQahLbJkyyng+lQxW0xKxuoeJMg+tX9aRX1f7RFJ5cEh+WT3FTPk3sWzAQgAn1960WwI5m4tyjNPErNExwx/uUxodyqUJU1ualbNDJLHG5WKUfMvrWDK13bMjOuf4Vqd0EtGTB8W5kUk7TtNPsbmKe5NpIigdV3HG4+1T2VjK6bX4LKd0Q6tnuKP7HuLO5jVI1dB8wWTll+hrJyHY1YLeR7Um2ywU4kHdPbFTS2l3p+26tYRGMZ8w9TUETXOn3CTCfaJRnbjO8+hPrWtaarHcQPaahA/kE8kn50P9RSKuixo2rm4jlN9lJiNocdM9q37WeWGD7PqcMM1sw+VlPzE/WuOuIbnTZxIhW4tZeVwMYq8lzcrCi3hVLeTldrZbNILHQXWlwWwtpYx50Ev8bHJj9sVjzaRLbzG8s4gwQ4aMdSfX6VSt9VurF3tdScvGTmEjqPY1di8Ru+TAFMg43ep9PpS3ABcLdNKVgJnYYWMPsIPfPtXPLdXVpetgSBDLtlz0HtWostrq1w/ky+Td8gkHBJ7isuV9Qs5nVGWfyxiS1l+8R/e+tAHo3hzxlFZzx2V7ctuVwYL1Tta3/2R6ivtTwPqF/qXg20uNQniuHZBtnj/wCWi44JHY1+b8bLJEk0YZvm3BT2FfYf7NvjmzvfCS+Hbu5b7bETsVv7vas5LqY143jc9+pDS96Q1BxCU2nU09aAENJSnpSUAN70h6U49aQ9KAG009adSHrQA09KSnHpTaAEPWkPSlPWkPSgBtIetLSGkBdpR0pKUdKYCjrTqaOtOoAUdKUdaQdKUdaAHU4dKbTh0oExR1paQdaWgBw6UopB0pRSAXoM189fH7xKbvTJ9DimEUW0FnzjeB1Br3LxBqCaX4eubyRgqohJJOMV8J/EzxPNrWoXkUEry7mLBj3BP6VcEdFCF3c85cPqniEQ2Jb7NGdhz09662yQ2dlNNNKRb2/yx/3mP+FZtvbLo+nQW8CgyzjzGPoar61fgCHTlkOYxl8dya6Ys6yxd3hFl9okKls5yRyRT9LtZJX+3DeTISAjf3az5rczrEkgJGOK6azVrMW5lxwvyiolUszSNO6MXxDpcP8Awj0OyN8iTIHasyGBhbxTTkqQ2AK67U2E3hidu8T7R+NYmn2vn6SjyAu4bhap1NBKnqM1Cy+1BCIyQB94VgTWEjXCW0iHzN2V9MV2c4+zWckpOAuMpRPZRX93balCwA2gYqee0Q9neRVtdEF7aTuAVZVAUjqDVC2hluYzBdAh4CRuXqwr0TTdPK2m9RgsPmFY76FNHeyzgYBNciranU8Npc4y5+0Wlq7W8QuIvvPbuPuj1HvToxp+oC3nsiWlK8Buin0NdMIXtJzIyLgcqCPv+1VrvTYJvPuIAtncSjPlDovvXVCd0c0qTTOWe91O31pUwk8QOHif9cVtG1sb+b7RHE0KKP3iZ5X3FUHs5opmRwd6DPmHvV1be7WETwg7wASP+egockLkZn3VtJcqQxITol12x7+9c9mS2vXSFmHYL/Wuh82QXMse4m0bkwHs1Le2lnqloXWJoLqIYYj+L0pcyDlscvLNJtN1ZSMtyhyw+la9rq1trFt5twNl8nWQcM3sfasuS2u7cbhZsp67j3qpIUivI7uBcO3+sUUmxG8oNpMZ45N8cn3/AGPoK9A+FXihdE8c2d8823MmJMdx2rzFLwEtvG2AjI+tX7F0guUlhJ3cGpewNdD9OdPu4r7TILuFw6SoGBFWD0rxz4B+MG1rwemnXMmZYeFBPavYz0qDzZR5XYSmnrTqaetBIHpTacelNoAQ9aQ9KU9aQ9KAG0h60tIetACHpTacelNoAQ0lKaSgBtIaWkNLoBdpRSUopgKOtOptOoAUUo60g60tADqUdKSlFACjrTqbTqAFHSnDrTRS0hHnfxo1Ca1+HFxbQDLTcN7AV8RanLG7y5GZDwFXqea+zPjnKI/Asg3bWfjPtXxZftBHbySFsXCnER/vCtYbHbh9IlKS7MF2J5hxjjLdKxTdyX2rTSDb8x5PequpMJLpYhK7DqcVNotqz3hZEYKOMmtL2RuldncWkAlgjULnC1r29ubhkY5zGuADT9OslEMeB/DzW3a2scUedvUYrz6tbU9SjSVtjCvITH4fkLbdrv8ANx1qvaxAzweUi429BW9rsCjQkgC4LtWZZWPk6rZxorHcOaarXQnSsynqVuVmCqgDSj5weaXw1YzXCsZOY4X+UCt69soY9cDyKSUjY47dK0ND0wrokUyKF+0gv+tHtvd3BUve2N20tQEXMWARk06awWVmUJ8m3NaOnIGiG45wuDV4WuXjYDg8Vw+11PRVO6OFbRTJaMs6KcEunHIrFufDsn2AeajM4bcjd8+h9q9RltFRnVlz6VVW0WWDbIgwDxW0cQ11OephzzK/0Z5rVbhoAFK4YD1plpas5a2KKJ40yvpiu7vtL8lXwpaJ/mUfSsO3sHlvQ6xFJUyc+q1r9YOf6uzjL/Ro5bUTQRBJVGXHqayINOkMJidWEpOc+tepSaUpnW5YYTbgrjvWXcaK/miZVAIOTR9YE8Ozy7U7S6yI7lm3DhMcc1yt1azW9yyMpDk/Me1e06voaXsHmKMOgz+NcLqelSzRuzLiQDk4rop1Uznq0XE46Ub4dwOABjFXtPzJcIFkweAKpTRskciIM46irGmSrG6uy8jFbNdjlXmfYPwB0aSyt47+MSbG4Eh6A9wa+ks5UV4P+z14hsJ/C/8AZbsokByue9e7gADA6VmcFZ3kLTT1p1NoMhD0pKU0lACHrSHpR3pD0oASkPWlpp60AB6U2lPSkoAQ9aQ9KU9aQ9KAG0hpaQ9aQF3tSjrTR0pR1pgOpw6U2lFACjrTqbTqAFHSlHWkFLQA6nDpTaUdaBCjrTqbThSA+fv2jdcktNLitiD5QGW96+Pdb1CMQq4XdLKcR/7K19fftKadPLoMV3HFuRM7q+I75ma8kUsQc4GeiiuilqdtL4BoZuSDk12HhW1knKb1+XOa4uAcEkng1654M08iwidl+9yKyxEuVM7cNHmkjqdPtMLt8vjFbMFogG0LjjNS28IQbcdqvQxgzAdRjqK8ebue3CKRj6hpkt2iR4+X1p1ppn2e689I8tt2ciuoW1WSEJnBqeKwP2cFR84b9KjnaRpGmpM5GfQZWtpCQcyDkntWvpelvDpcURGdprpE08S5UkgN2NaFtpYRAuMg9KXtHY6Pq6uUILWIL93t2FWRbqGGBWtb6cy/KY8mrP2BWfG3BrG/U2UUnYwGtwzkMOoqi9ttUhR3rrn09RICRxiqy6aGZgFOKOYUoXOWey8xMSA4qFdHJcNCuAO+K7Q6UpUIU5qWPT1EOAoUDvVczJ9mjiV0hstvUYqhPoyZbIxivQnskCfKu73FZN3bwxud5ABpxlcmcEkeey6Thy4X2rmdW8PfOzJH1yenrXol/IkEvyFStVFNvfRA4HBOcVrTqSTOGpCMj5o8QaS2l6hICuBgkVy8E4FyWB+6eP617R8UdFaHT2vEj+5ksfavCY32y/IeDnbn0r2KE+eNzyMTDkkez/DDxzNoniSGZJ/3ZYAoD2r7y8OaxFregwXsRzuUE1+ZPhKI3PiG2RSy/Py4/lX6RfD20W08D2SKP+WY/lVSVjzcRbc6s9KbSmkqTlEPWkoPWg9KAG0hpaQ9aAEptOptACHpSUppKAGnrQelFIelIBKQ9aWmnrQBdFLTR1p1MBw6UDrSCloAdSikoHWgB1OptKKAHClptOoAcOlApoNOoEeZ/G6za7+HFztXO0Emvz01aPZqU6SDC7jg1+lHxJtpLr4f30USFmMZ4r85fFUJt9cnidSGRjgN3rWkddB6WMSzPmX8cIH32r6E8LWSw6XACMYArwbw7B9q8S2qMMYOeK+jLMLZ6UshXPHA965sY7ux62CVtS9PewWjNkBjis631otPuUFFz0NZ3lXl3cPO+VB6AdKemmzlSSGx6iuNQR2SqPodImvCMAlN30rcsPEloYdrAID1Dda8+WzvlfaiSFfUilVJ5L9RLE528bumKp04lwqyiewWeqaVJt2y4z2bqfpW/ZNbywr5WCc8V5TDbCVUOX8wfdb0rr9Hu7i3kjQtnHrXPOmjup129zvobcvIAVAxTzb4lIC5NZ+n6qJppCzYIIBrbiki2eaT83pXNNW0OiLuVHtcsOOtPS08sEkDGKfJOCd3INUL7UDDGW8wbe9ZpFtiyuI28wkbRxWXea/YWiNgqWHODWNq9/LLbFYJGCnmuEvPtkty6uHKtxzXTTgluctWrfY6a/8AHsDFolzGf9jpXPXXiCW6ySCw7DdWVJo9wEK26Sbm9BkVLY+DdYY+ZKpAbnNbqVNdDll7SSI5Jp7pszoYl7HdTJVezQS2kjserCtR/DMsQxPI7AdM9qmh00HaHMihfXv9apzhYyVKVzA1y3i8S+D7lUBDhCDu9a+UrqF7fVbm3ccwuV/WvteLToEDJHgK/G3tXyZ8QNLk0v4m6nYhdpZ96nHBya2w1TWyOfGU9NTtfgZo1vrfjS2hnXCrJyPWv0N061js9Nit4hhVUAV8b/s0eCbqTXU1aSNgqYJJFfaKjbGB6CuyW589XfvWFPWk7UUhpGIlIaWmnrQAU2nHpTaAEPSkpTSUAIetJ2opDSASkNLTT1oAKbTj0ptMC5Th0ptKKAFp1NpRQA4UtNp1ACjpS02nUAOpQaaDS0AOpQaaDS0AVtSthd6XNARncpFfnz8avDNzo3jG6M0OFaQlTjsTX6IZ4wa+Z/2kfD8FyYrwwb9vLBR1FVB2Zvh7uXKfKPgGDzvHMMR7DNfRos0kslichQOc14j4SOkQfFQRWciiDydxjbqrema9ivPFGiWNoDc38WCckLyRXPik3JWPZws1G6ZoRW8KDyyoarUFoMjjZz90964Q/ETTt5/svT5tQ2EnC8Gkj8Z+I9QwbTR5ogegkXBFcrptu1zrVSK1Z6xbWcTwgMqg+uKmOkWPlb9i59cV5O+v+PlAWSayhQf33Cmqw8YeJXnS3l1uy35wdrjAPYUvYy7m31mklqj1lrOBMAMF96txxIrpLG+QK87+w+NZIY7i71KO3R+QX4DfSnBfElkN411ZH7RquQaSptrciOIT1ij0+NiZt0b4z1retbuRwqh87eteOQeIPF9uRI2kF0+600p8sD3APWrEXxWtNJbytVspY2Q/OyfMDWboSlsdMMXBfFoevzzyeUzb+KxZrkSqQwLVw+t/GHSdP0uO8kgaKKZcoWH3h9K4JPjBPq1y9vpkXkg8+Y1SsNNFzx1K2567cyQvu3y7AvWseXxR4cslZZL6IuOq9zXBppXiPxJaGa6u5ZYic+dG/l7fw71uaP8AC6x1Yvbz3oupFAIA4YH3NdFOg27NnDVxVldI12+J/he0TdITtHovWl/4XR4Vli220Nw2OwQ14t4ivJvD3je80aO0hg+zMUXzl3Bq0PBviTxFrd49vbWGmZhOGbygM1dTDxiYQxU5bHolz8WtKlchdKvH9whrJl+KOlI58yzvIx6shqq/jWfT9VNtqGkWz4ON0aDFdVaXuj6vGGbTrcSOOjICKy5oJ2sdTVRq9zHs/i14TkAieVkYHJLjFeWeOtR0/VPixa6hp1p/aFpcrtITnb716Brfwpivtfl1ae+srO2dMCIKBn6e9eNyWEum+Nf7LjuJIVjm2RFDy3NddKCi+ZHBWqN+4z7r+Cel2dr4EgngjCM45HpXqBrz/wCEWmT6b8PbVJ3LMw3c139b3ueFU+JhTT1pT0pKCAptKaSgBDSUUHpQA09aQ9KWkPWgBKQ9aWm0AFNpT0pKQCGkpT1pD0oAtilptOpgOHSikBpaAHUoNNBpaAHUoNNBpaAHUoNNBpaAHUoNNBpaAHV5L8WY1E0MssIlj2lSh75r1kGuC+J9j9p8NGZVyYyDn0qZbHTg2lWjc+FNdmt7PWr+1stMS3C3GVkAw/PbNaHgvwXqfjfV7mz09TPcxQmZUU84HrXS6p4eTX/iG+lkrH5kBkBHdq6T9m0vpnxUvrK6UxzCJ4B2yM1pGUXHU9KrBqs7bFvTtBttCsYlvrKCG6RMO6DofesfXfEWo7vs2lxJtxgvj5vqK9K8U6cG1q5gPQOa5g6HAkm4ba8ypV5ZWPRp0E4nFWmhW2peGryLUZpZL+UHY0rcA15zb6de6Zqa2L2ULI06szMCXGD2Ne+DSbc8vwPap10/Twd7Qo7jodtH1hJMJYFVEaPiDX9J1H4aWVusTvdx4G3oVGK5HRdVnaf7PNbOnPyv3Fa81rLO+AVVewxVnTtGxchpAPwrlVRrU2w+F5EbEztf6eljfubiJlIBbgx+4r588V6hfQasbeK3d0WZoERRkyEHAJr6Gubdba2aRjtVRnPvXlujWP8Aa/xKgLIjCGV2kU+/Q13YfEabHNi6MW7dTidf8GeOvEOgWons5I1jThXPJrk/BtrfWnxAstKvYXgdbgRzxy8givtiDw1b3GnbS54G3Oe9fO3xE8Oy+GviBb6qyhYs8N/efNOljOZuNiJ4FQSkz2SOOOOzWNYwEQYQr1rJ03WtX0LW57uGKFvNwpUjkAdxWnoMg1DQ7e5VgwaMZ+tT3elM8+9F7Vx/WJQkelHCwqRPP/EngS38Z+IZtVlEsMsp3sQe9XPC/gCLQYngiZ0LHmRjya7SztSjFXbaRVr7ISBiXNFTFOWjCngowOdfwTpTqQ+53PJap9O8MQ2cu6EtkfdU10lvZjeSxJOK1IrQeUJCoBC1zOreR0TppRPJPiKXtvFOj2JcrFLGSfQNxXkd9azS/GoLCokjilQEkZr3H4l2aXXiTQxFzK2Qtct4E0ldX8e69eGEOq3SQq2OjDr/ACr1aU7pHiYinyybPrHwZF5Pg+zTGP3Y4/Cugqho8PkaNBERjagFXia7D5uW4lFFITQISkNLTaACkNLTaACm0ppKAEPSkpT1pKAEPWkopDSASkNLTT1oAuUopoNLTAdSikBzRQA6lBpKKAHUoNJRQA6lBpoNLQA6lBpoNLQA6qmpWMWo6dJayjKuMVZpc0DTad0fLniTwcdC+M+n3aZKspQL61g2pHhT9pq1uGIS1v8AlT0Ax1r6I8caBb3UsGpFR5sTcHHSvCfi5odxNpFp4j06Jnu9MmDbF6tH/FXPUdme5hpe1hzdTt/EkYPiCeRhzIS6gdCp6GsF7RGwwwSf0pln4gt9b0K0v1u0klaMBUU5KH0NTx3MCNtkSQuPvHHGa86tBt3R69BpKzIGgAXDDIpY4UA3FAatC5hd8Kp/KrESQAZVHP4VhKDitTpi4vYqrY+cynZhfpWzHp0cAQKBu9zSLdWsG3fKqY/v8CsTWfGmhaRA7XWpQnriOM72J9gKIxlLQt1IwWhD481O00vwpcNNJglSo7Dd2rjvhVps7LJq96jLcXLYA/2R3rHvF134k69DC9pLZaDCcu0vWb3A7V694etLa1EdtbxgQxII8+uK6VL2UOVHPSg6tTmex2NguBg5WMjp7+tcX8UfC1vr2hPC8RM2N0DAchq9L022iMCj7wI59qj16wjeyO1SxAyuOoNctOpyy5kerWgpw5WfNnwo8RSWk03hbWJBHe2shBVjgkZr2hY1mw6MrIfevLPGfgCDWtXXW9OuDperRtjzEHDY/vetS2d38UtJt1hutJh1mJeI5LY+Wfxreo1PY8uEZ0tD06TT42+YIc+1RixVAPlII7Z5rhV8ZeNEUJN8Pr0nuVuQKd/wlHjKVRt+Hl4oPRjdDNYuhJatnR7dW2O6DxQMN74+tSi5eUMltmckY2x84rhlk+IF6mYNKhsM97lt+Kmj8JeONQXydW8YW0ELdRp0XlyH8aqNFXuyJTlLYf43+w6SYNY1C5RpoIylvZxHdM8h6YXrWj8JfCk+laBZi8jAvLqZru4HcFjkA+/NLofgPQ9HuftZW6v71Ol1evvZfcV6DoAB1FJAoCseD6/WuyjJc3KebjqbjScmd5ENkCr6CnUDoKK9I+TEJpKKDQAhpKKCaAEPWkopDQAlBopDSASkNLTaACmnrSnpSUAB6U2lNJTAtU6m0oNAC06m0oNAC06m0A4oAdTqbRQA6lBpoNLQA6ikBpaAFzS02jNAGT4hgafTGAPFeWagEUGKTawYFW3jII9K9g1BfMsXHtXkusxmO7ZNgbJzzXLiNFc9vKZc14s86v8A4c6HcvJJp99d6I7sWIszgE+tZH/Cv/Ekc3+j+ML2RBwBIeTXpg5QYPPoRVmJFABIyfpXA6p78KJ5evgvxkrfJ4iP1NTweBvFk/y3Hi69hGf+WJr1qCGOSPLRqaupGkeANp9iKyeIXU3WFb2PKbf4T3FwR9u8S6rdg9RK/BrXj8BeEPD1qbn+yoZLkD/Wv8xz+NegSuioSF2t6iuP8RTme4W3DnBPJFSqjexosOl8Rz4mknZktoSi54wMCuw8P2DLCnmDOOeagsNNihtBJkEKOSe1WLHWLb7SyQ3EUmzqFPSiTb3NoxjHY7/SbVltm8uM474qe5SM25R07dDWFpviH7PA375cN0HpUV3ro2lvPXms+Vou9zD1rw68t8z2z7nYfdrNsp7uxuhZ3ykbeAfWtW08Z6Mda+yPfW5nPGN1P1o2k4jljIaQPnI71d30I5VfUs/ZoZIwXTHfOaYbGJdrR5IPvVyJBIMN93YKmWNFUKAcVlzzuaqNNLYzZbJSRhjj0zWhHaRfZ8ogLAcGo3ixLkHIq/asUUrtyPWqUmzKcV0Mc2paUhsjNauiLt1IAnndTHUyXDdMAZ4pdGcNqv8AwLrXThb+01PJzPSg0d2Pu0lA6CivbPigpppSaSgAptKTSUAFNpSaSgBDSUUUAIaSikJpAIaKKQ0AJSHpS009aALYNLTaUGmA4GlptKDQA4GlptKDQAtOptFADqUGmg0tADqKbS5oAdmlptFAEd0M2jj2rybX/wDj7J7Zr1uQbomU9xXlfimFbe8I9W/KubEr3T1MrklUsYMbMpyx4NXoFYxkZ5PNZjOduwHJ9ant7llGxgd397tXlSPraLNWKQogjB5NaEDIBhiWPvWSjq6BweV7etXI5gqElhk9qwkjrUhbuUrkFh9K5HWQ4kWWMZwc10MqLJP5sjkYqtJBDOnyjp+tVF2B6nK3urm+smsGmeBcYYrwTVHSNIs7FzJp7TBicuz967L+wrGZ/NEPzVesNHtzJh1Oew7Vpzk2OY+1zJkc+xpUS7uQQWODXR6lpaxXCgRAgnsK2rbSbRLNSwUk9qOcXKecLpdrbXvmxaWr3Gf9ZtroNPttUu7hftEflon3cV10tlBFCNqKPwqW2WFIw0hBx0xUTlcqKG20YhRY3OWq0YyB2quZrdps4wac86jqxP0rnbZpzJELq6seKnhmZVAIxxVZ5gX4BqGSeUuOPxqosicrotowAmcnqKXw8N1+vPVs1mzT+XbuN3PXFbPhSFWkSTOeM5rtwWtQ8XNpJUGdsOlITSZor2z40KQmgmkoAKQmgmkoAKQmgmkoAKQ0E0lIAptKTSUAFNpSaSgBDSUUUwLINLTacDSAUGlptKDTAcDS02lBoAWnZptFADqUGm5paAHUU2lzQAuaXNJmigBTgivPPG1kQxkHTOa9CrD8S2IutMYgZIFZ1Y80WjpwlT2dVM8fX5JuTxVngjCrzUVzAyXLKQV2nbz3qzakCTDEc14k/ddmfbUpK10RRyOknB4pHvx533ulSTQqshCdDXNXjXFte/cO3PWpSTNJSaVzo5r3egx+VEMjLIGDgL6VzZ1q1iUtNLyOi1j3fi6CGbGy4cdgqnFaKFyI1bno0N26ysdw21oQanEjhty15J/wlV9NERb2rFT68VYtL7XZefKMY9zTdJnTGLlseuTarbyjcdppYNYtz8r4GOlebeZrXlKRMg49ahdteP8Ay8x/TNL2LNlQkeoy6tDKxTeMVTe/XeFDjArzKSbxDEuftCcdt1U/7c8TCYJDbJKP4stQ6TMZxcdz1KW7UvuWQfnTTqgxs3dK89tdd1RpvKurLB9jW9p63NzIGIK56isZQsYe0udfFcZgDn1qWSXdH8hxWcrGFBE3PpUjyEoCOo61m7JmifMhk0rmQIg3OTXf+GrURWgfbjjiuC0945dVXzCBg8Z716nZJHFZIq4xivVwNKy5mfM51X1VNFmkJqJ7mFDhpFH40i3MLnCyKfxr0j58lpCaNwI4pKACgmgmm0AFBOKKbSAKCaKbQAUhNLTaACkJpScU2gApDQTSUxlqim06kIUGlptKDQA4GlptGcUAOpQaTNFMB1FJmloAXNLTaKAHUZpM0uRQAuaZKiyxFDyDQXUdWApDNEoyXX86APLvF2ltaXvmoPl3ZwK5sttk3g9TXW/EnVIYrBnjfJA/h6/hXA2GpRXcakOPp3H1ry8TSSlc+tyuvzUrSNoN5ki8067sIpYCepxVdJlWcYNXnnUpjI6Vwy3PVvdHHXOj2vnlpYyx9BULaVE52rhR6da274MMsBmqUNwgl245q1JkWSZVHhzkNFuX+tXLfRr9iEBwK14J02g5xV9LiEIG6mqcmdtGskrFSz8N3kluzMVwPWmNoEpXBZQa04NUVNyCRwCehrQhv4Z49qxqNvJJpOTOn6yrHNp4WD/NLLUy6LbW4O1VPvitZ7ppJiOiVQvLrAYBuBSjJnLUmmY9xbxx3QChQx7kVr2Mfk7S2C3rjAqnaxtdXgklHyjkVauJsfKOAKiTuYNJF2V180Map3F1GqSNuxzVB75j8ueBWNq2o+VGy5ySMg+gojDmlYxqVOWLMzW/GzaT4ntrWBN5+8xzwo9a9A0nx7f3lijRncu3JCnkj2r5a1nxBNceMrqY4aIHbGwPUdxXpPgjUUe4t5YmdGIwVJ4NfR4WmoxSaPlsXNVJ3Z6DcfFjT01P7PNJl92GVshlrvNH1yLULVbm2x5Z75zzXiXxH8DyX1q2vWJWC+EZJC9HAruvhDBd/wDCtraS7XEpG9wf4TXpKMbbHJZHq9jqmJPKkbkVtBwyhh3rzW4vHj1L5ZVLjAwOOPWut0zWIzbKJMketctajy6oxnHqjdoqGK5ilXKsKkzmuYzCiimk0gA0UUhNACGiikJoAQ0UUhNMBKKKaTmgZaoptOpCHA0U2lBoAcDS02imA6lzTc0tADqKbS5oAdmkZ1VSzHAFFZ2t3AtdGmmJwFUmgCne+J7S1m8suuR1qCXxhYpBuDAnHGOa8G1Xxi82syRQSo53HdzzirFh4heaJhI5RRwK3VJHUqKsdH4u+J1xZieW1fIjBO0Hk1znhb4m674g0eXUrkGCPJEaE8kepql4g0ODV9NkW1O25Kk/WuM8MJf6LosGmamCJlkbOPTNWqaRoqcTv/EOuTNpZmeTfI4yM1x+m6o1rMHDEI5zUOvahuR0V/lxgVzVjqitL9mlPzA+tefi6d9T0cNO2h65Z6oksQIkyTWlHesXGW4rzexu5IWDKcgV0NrqBbDFq8aSsz3ITbR188geAsvJ9KzJl2tvRcNRb3qtH96rDOsidqNC9xsVx8mGHNWbe85w2NtUwhVs7c1Gy/OWLbRRc0irHQq8MqhiRx0ApZJjGg2IB7isCKcRJw+QaufbtsSnORRc0L0l5I8exetJFbtL/rDx3qnBcRtIXcgCrf2yNYyyHg0Ml2NKONYWwuNmOKzb6ZQpI6057slAxPasG8vCWODnNZpakTloJPdhc461y2v6nDb25e7nWBGUqS5xgGtW4k+UsWxXB+IGi1ed7aXDqvRWralpK5x1ruNjCfw/bwxfbNH8nVIOS0Rf5/qKd4T8RWa+Jha7ZrbDY8ubKnPtXOy6de6ZqAv9MuJoZITkRDowrstQtrW+022162gjEroCD33d69ujX6HhVaFtT26RWv8AQbaCI795G7ByQDXZW9pb6bpttbWhMaj5Cv8Ae471yHwnUax4et726Bh52Zb1FdhqkYtruQLNvTblW969ilqtTje9jn7u6ee5Cs3zRyZ+Uckelb2n33mb/wDlmnp2BrJRYJrpmRdoZc+Z6mrsUYMMQTgsTlf73vWjSe5CVjpI714UThn9So4rWt9VTysuciubgVmiEJuNtPYSQHliQo+8BxisqmHjJClFM6Y6vbY6n8qgbXbcNgEZ9M1wmreKLeGJktAZ5B1AOKy7W21rxFtNuXtY85Zweaw+qLuT7M9Qj1u3d9p4NSnUkxlV4965jQ9Dt7WTZLdT+cB/rJj1NXtS1S20vTpm1SeIQoCQRwTS+qq+4ezNZ9TRVyRRFqsDthmA/GvEv+E61PxJqVxpfhS0e59XZtqr+Nadho/jpbmNriWBY3XaxEmSv1FEsKlsHs0ezK6ugZCCD3FLWdoME1t4cs4Ll98qR4ZvU5rQJrias7GT00AmkopCaALNFNp1IQoNLTaUGgB2aWm1WvJ5IQvljOc1UYtuyGlct0bgO4rDe8k53ysntiqVxdSJ8yTk+x4rZYabLVNnTPcRRjLuB+NV5NVsYhlp1H41wes6xIlsQ8zQ/wC0vNeY+IdeuXZok1eUD+8godBrcpUWz6EGv6YT/wAfKfnXLeMvFdgNKltoJlkZlI2g18yXviPxDZS77XWPMAPSUdazJvHV5MgGoLIk4OTJF92mqOpSo2Y3xfFJY+ITqdiXCSHLAevetHQtfS5mUFwDjlTQb6DWdMSWPErHrmuT1O2m02f7Ta5DA5KitkaJnqy+IIbeHzJt+T/EnPH0qee6h1VT9otiVbBR1Xawqn8EVs/GnxEt4ZIwRbpvlik+6RXp/wAe7Cy8P+HLTV9PtoYZvPESxxjClTWcqlpWNUeB+KdO1C1JkgHn24O7KnkV5fqmuS6brEdwTtjY4bnpXvNq3nEXEiRl3GCCflrzz4ifDRdU0yXVNBObpfme3HQ+4qatO6HCbUi14d8Qw3EKgyqysODXXRSEKDG2c81876VfX2jTRpOrI6Ha8Z7V6v4d8SxXUYBkzXi16VmezRraHf2t+UcKxxW7bXBk+6/SuJWfzlyjc9q0bO+ktZfnPGK5HCx2wqHXi6cQlu4pPtSzx+WANx61Str6GaJffrSMR5haHqKSR0qehZMMkcRzyO1QPNIiAYNIHkaMs82PamY+0AKJc80WF7Qe807Q7EPWr9mWS2VHb86qm18mPcXqnLdMPlR6COZmpeaiYh5astZ3mZGXPA5JrMnn8vLytzVCe/nuMQwfcP3z6UrCfvEurajvYxQHK9Nwrm7y2JVWxmT+93q+zA3H2WL5lHJapfJLtk01oZtHJ3gkWUq27lccVreGLaTVNGbQvLJeKUA46hSe1P1C1jJLkEkdMV33wy8PQwefrLKx3DjNd2EvKZw4qyieh+HLSLT9MjtIYnUxIEVf4fqfen6iVlUwJI5cfdAHerkl4bfTxGiN5WOGUc5NQWYdpDbzkk/eHHzV9TGPLE+fbvIq6ck0UghYAbByrc9avWMElxclfLkCKeH9PalRVttXOHALc4eq+o+JZLV/stlBvcNyUqmUaF/e2mmQEXcipJ/Amcs1YL6zrGtSGysopFg7opw2PXNXdN8O/br3+0dUEktwzZUqc8e4rp5bDTFgYWeyFhwSvXP+FS5Cauc1p3hdI5i9wqzDuoPKn3rqYLbyjsslEXlqDjsfaoYbmxhtf3jxxmPktnk/WvJviH8brPS7WWw0EK98rbSAc4HrUuQbHX+NviHpfha1Mt7OGuCcCEnJFeSXP/CZ/FbW1eOeSx0kc4zjcK89sr298ZeNUutVnN0jPy2eB7V79pVx9j0+OK3ARI1xtXjNFxN3Nrwt4Vs/DGlrb27nc/3yDyx9Sa3FukWRkCiFieSerfWubj1RnAkkYrF0Yd/wq21wLiMPM4jh7E9SKu4j03THLaRbsepSrNZ+hFW8OWZQkqYxgmtCvHn8TOd7gTim0UVIFiim07OaQhc0tNpQaAFrG1+d4vs4T+InP6Vs5rA8SEb7RS2AS39K3w38RFQ+IrQz3EiSedAqqOjZzVa4RWRpWfnsKQOzblVGCjoSetQTtPL8sMO4dyeK9R7HScR4nuPLRmuAcdsGvItdu8RyvC/zeleoeLndJXjm6eleP62HUybVwD71yVNyomAxuLlfnO72FVpbG6l/d+U2DxWhYjbL5gYHsQa3Vmj8rOBkURFc42wnl8P66ILgssLY+ldXcQR6hCxjYGJhndWJ4jW11C3JyPMTuKzvDGvSQznS7z5FJwrN3oYke6/sw6PDB8XtYu1+79h2fjXd/tJEP4b06A9GlU1kfs5WQj8VatcIAQYsZ9qv/tNyBdL0eNW27j+tcz+NG99DxaJxbxAxhio96vQyTSTJLLJscj5VHp6msW3nIW3tSw2/xn0rYLhHEwjMhHyr/tCuu91Yx59TO8X+CtH8TWHmWyrBq4HyygYVzXjc1hqvhzVpLO4haK5XnHZx6ivdXuXklVgMH+FV/g+tZviTw5a+LLNbN7kJeQjct2Bgsf7tclbDqaOqjXUXqcLpfifbsNxuUEYK+hrtrHWba6jUBwc+teST2uo6NqElrqVo24NjJ/iHqK2LW/gRYWExhL9BXkVY2dj1ac21dHr1oyh8wyYHcE1sQb5OGcCvI7PX5knCrcZx6nFdJZ6/eMh2shH+9WLVjphJvc9EW1g8vnk/WlzHEnACj19K4f8At6/8rOwf99VUm8TTrGQzbWHvnFYuJskd1dXsG3DHfjvnFY1zq8WSlurO390CuVh1KW7fJLOT6HFb9jb3DqpG2M9zjJNLQerA211dYmuXWGMc7c81FdTLHEUhP7s9D0JrUlhtoo2aUl3Hcn+lYcpM8+48IDxxS5kNRe4+ygCje/Gauu4A4qAOzgIiEqO9Lhs88fWhahIp3AaaZY1GSxxgV7H4ZjgtdCt7UZjkCcrXlVnA66nBMV+UOMZr1a01mzJCJB5s5UBdgzj6+le7ltL7R4eYVNbHRSyW9rZESvtRV3BG9axRq0upXIOkwOLlV2g9sVpW+iXGolZtUbejA4gU4IHvW/YadY22lolpGtqqjaXPJx9a9pz6HmKN1c5seG9VvFWfU77Dt1SLnitOx8N6XbXKeY7Cdecseopb3XbXRVk8+8i8lBu3FgP1rmYPi3pWuaq3hfRBBc6hINwK/MQPrUSnZAlc7qWFIrdpoWEZDYU7uorldW8Z6ZpdrN9rvI4RGcCQc59q5/4py+JvCHwivPEct8EeMDy48dWJxivm7w8PFPju/S3u7hpi7BvLIwOe9RGpzIJaI6f4hfF3WNRuprDQ7dobQ8NMxwX+leZ2Md3duZRLIckly3Jz6Zr6Ssfg7pMmmJ/aQ86fHykHGysG5+D0trqP7i9H2ZmBwBVqNzM5v4a6JL50l00JWJByxr1SCSZ7Zv4Y1/M1f07QE0nR0srSDeD99gO1aEunQrCG2sGUf6sDrWkY2Ayo554YI5hjrlFI61aRL6WcTyjKn5iOwzS/ZZWkSaaHZGOFBrSMARC7T7UK4pjPSvDg2+FbEf8ATP8ArWkay/Dm3/hFbHa25fL4PrzWpXjz+JnO9GFNJzQTRUiLFFNpQaBDs0tNooAdWLryobi0kkIAUt/StnNc54qERNr5jOp+bG38K2w/8RFw+Iyr+9LsREFVB1cdRVRLkLADHO8jdyw61XEsMIaTBfHeqj3c802WXyI+zEY3V6jeh0GJ4pd5Y3L26k4615F4gtwYw+Dz1Fewa2hmU/6xgBnd2NeWeIFDSuUbceyVzyixxZyFusC3POcVYu5mWEhF4x1qpKQULhSvPGO5qs08xQiR+D2qAsULj95tUMV5OWrJu4czb5D91htK1u+QQpHDq3QHqKcNHnZ1Z7dhGOenWnbS4rO59Ifsn3E1/oGtXkqndHN5IP4CmftQv52veH7USbEWNifriup/Zk0ldL+GF8+whrm935I9hXAftF31td/E+y015FDwRt8ue9cys5o1ei1PKdMZJHEE6EOOj1qrqPk3ogm+YYwpH8PvWVZSFY2jlGJBnbTraXZJm5i4J5bvj0rpe+hg7G2zbbZIrRPmkb95Meh+lOkjLbVmclV6eVway0a9juhJA4msgciPutW7i8iuFjmR1iIOHWTgih66AkifUtJ03W7ZbW8jAlxiOTGWU1xeoeAtQ024aC2Vb2OXnA6oa7OHVGlb7LpMAmkbhmbt7itjQ7ZNNvjcXtzLJPwTGeWJz0xXPWwkZbHTRxc6bPJ9S8O6jpE0cOr2bW5ZcgMMZHtU1hFAcFtyAfdwetfTJ0+28ceedZ02yuFWMCJzgSxcdMV5T4u+G954Z1SO4td0unTjMfHzKfSvIr0JQdj1qGJjPU5SVrdIFbaQcffY8CqaWlzcyborWZgejrESDXrHwu+Hg8Ra2bjWbc/ZIhu8phw/1r6i0fQtG062SGx0q0hhC8KYVPNRTotlVcUonw/YaddpjfazDHpERW0kxgT/AFc6sOhIwK+1n03TpgRLp1o2f+mKj+lY994O8MXiFbrRLZwe20Ch4O4o45Lc+OmMtzNvlG4eqmrMVtFk7mAA7tX0Zqfwp8Gz5+zWX2I+sZzWVF8J/DUEuZbqScZ+WOQYBrP6m7nQswgzxSCze4bZbQySk8Dyx1NdPY+BNQkgN1eW+WRNwgA+avVbi10Tw3prtY2MUBT5WOAeT6VkafrOu311cJo2lTXkjRlBIRhUOOpJrtw+CXU4sRjm/hPJdc8Pa2ItOvbWMWxe58owyDJx6mvTtD0WLS4Q4jVJQuZP9v3rjtX8Yf8ACO2OfEcqS3eSyovKgD+teHeN/jpr9/PJb6NO8IY4DqeQK9mlTVNWR5VSo56vc+l9d8faB4etJDdXaKAOBvG4H3rxXxT+0o8UNxYaJAJlI3CTOFB9DXz9cz6nrl20t/dXE8g+YlnPJoj8P30yh/KeQZzuAwKE7sSdlYueJPiD4p8Sysb3UZoo2XmKJvlNe3/sb+Gm1v4v3d8Q5FvAFI6jJ714rD4VuvIad4WG3uoyK+qv2JYGs/H2vwN1eNCpIx61lVvYcOzPSP2s9Mjs/gbb27fNumAYD614z8K/Dn2LQY9XuJU8yUAoMfdXHT619KftLeH5Nf8Ah9YWkbBIxPukY9eDXjGji3srWK0ht/3SgR5H96tsLC8biqbnTWcsiIUuScMfxHpmta1aOWNopoMDoHFYaSxMcT+YqD0657fhWvYPFNE1t9uXcp3Bu5PpXXZIysU544lufKFw6sOgxSQTxJ8jGQuTgk1uXCwuVOyJyRgmqE1pF57/AGhRGyj5AvQ0BYJRBNEyJFkju3f6VSXSLmS5ywKRgfxninBTs+aeRWU/dHQikF8xEm4Mu31PUUBY9E0aMQ6DaxgrhUx8vSrhNZ2gsX8N2bE9Y60a8ap8TMHuFNJoJoqBFjNFNpQaAFzTs02igQ6uZ8XSrEtoT1JYAflXS5rmvFjHfZhWQZ3/AHvwrbD/AMRFw3OclZ4rX7PJEqs3II61i3Xn5Uo5b/ZfgD6VrOZYpTLcSI5C8H0rKvpzebhEjKV43N0J9q9NmzKN1NMV8sbmyMEY4rg9esI0aS8hzleCv869EdGa1BjkER7bu/rXJX+jzvdyyyTYjbnaelQxo8o1CForslXBVuQlR7rOSII8JV/71a+tWMUV6TKw2g4Ur2qhDZmZsRncv+1WNtSkx2n6Yk17swTt539q68CKGz8uRVfAxxWfp1l5NofMlA25OBVjdKs9v8gZJZEQAdck0N2RXU+rvhTYLZ/DHTgse3evmtXxj+0RqVxc/HfVdQt7kr5JUIM196eHrMaV4LtIHAHlW/I/4Dmvz/8AiFHJqnjXWLhoVbdcMAxHoa5qavK5VTYwtE8W21zERqTrFKmAM8Zrqzf2jQo8bBlI5NeO6tpcqoxZMH1FZ9ve6haPHuvJjADgjNdJhY9ot9aVNREenrvPfPSti2tormWWe9jV5eqp0rldE1fQxo6PDIqzkDJPWtRtZjurlLfT0JVVw8reppoRqNqlraXIuPLEB+6BH1JqGDxIDqksiLI7bciYjlTUenaSkVk01w/m7mOCecU+JYVXhcc5Jx1pgdvoGv3NrqKXsFyEZcFpCc7vYivZdKu9O8R6OUlhjZPvrDIfmjbu30NfNMFnJYW/2ouzwOdz+q+9d/4M8Q+VLE1m/m3CnJZzwy+9ZVaKmrl06riz2/wzZR6bfldm1JRwAMYFehQKfJAPIHTFef6HqUN8sctvOrRyH5Qeok7qT2FeiaUVmtQF5x1Hoa4XT5DqlPn1JFibqajmiO3pWqsDcdKZcQlYycZHt1oQrnIakjxgkCuelld/kxyWwMc/n6Cut1m9tbaKQylSFXaM9j6mvHfG3juDS7WMWp8uZlLBV6n2Psa0jTuxc1i54j1LRdEge48SXPnywsD9hhOQ3oQe9eV6l8TdalluSz/2TpYfMccJ2OV9/Wub1LWri6vDe3s6GZxujTOQntXnniXUpb6YrPMc4wBiumEbGM53Knjrxs/iK6mWAbbVDhHP3m9a89SzWSRGDscntW1LZyvOVVdwPTjrW/4c8N3Wp6jFaJCBNnjA4A961SuZXI/DvhyO5jjCxSSyl+AB/P2r2jSfhtJKsEmpPFCccRxdPxre8J+GrfQrPzoIUkccSEjqe+K6mGe1mhZYx5JBwQw5raNNDuYdv4H0W3gPkWAlkXk85/SvQPhRDa6X8W7CO1tUtxcQtv2pt6Vk6agVRcTfxnaGQ1s6Ky6f4+0e+kDs8blA4PAB7GnVprkKjLU9Q+M8UM3w+nmlVj5eCu36185wOyRhIkPb5e5r6j+I9i2ofDbUIlGNyBl9q+b7WM2iqjpvGOSB8wNZYZ+7YuoWRb7ovKLncy5z/d9vrVyxsbSzZJricKB19azmuGC5kDRhDuaL+L2571Ze4spoyiHY7gN+8NdJB0czWAxHF5j7huGBVWeFzavLGTN2AHVai3MthGdzMyrjclRWVzIssm5XQdMDv70AQXKzwBC+Mt+lVGjcl3lYMpPIHpVi/acMk08DtEc8g1XIkSMvGu1W5GaAPSNC2jw5Z7RhfLGAavk1naDvHhqzEhy3l8mtGvFn8TOZ7hSE0E0lSInzS02lzQAtLmkzRQA6uY8YQRTraCR9hBbDZ6dK6WuO8eQtMtjt35Bf7v4Vth/4iKhuc1LcQ20gtmcTbjjcOcVWv5xHCIomVFA5LdD7CrKW22EEhlYdytV9RijjgSWVt7HnGK9Q3J7VYprYs0JYKAd7dD9Ko6k8N2hiiiUEDk1p2ga40vY6NGgHbqfpWTdRSYKxW8zdgSMfnS5biPKPFUIguzH5Y29c1nWGwxBIxuJ9K9B8R6Z59gxltlW4Reo5zXnC200NxvmDRYPQVjKLQXNW4tzBbrKu5Q3DOelavg/TJdZ8d6Rpq5O6cMM/xY5rIgvI2QbSXA4KN0zXpPwH0e41X4wWt1KPksi0hA7ZFZy2dzSLuz6a8TTjSPAV/dEcw23PsQMV8Ga1az3we+iQ4eVmb8a+3PjPeDTvhZeITt+0ZQH1r5NSyzZqJIiUxjA7msqCvcdR3PJtTswH8qaPk1zWpaNCJQhQoCM+1euavpC+aqG25PRjXMX+kFY2BALZ49hXRYyPLmsJrW6GJW2ei11+la3JDC9sEHzAfMOtTy6QGG6THHtUEdgFugRjaPSlsDZ2+i6g06paSfJHjd83c1qyqkm+GFQSPmGPX0rjLOQ/aBGSy46N6V1EFxG32dNxUsOWouI1rZsO1nMRtCdT0+n1qtbwz+HrlLuKUraSuAhH8BNQqskzghjgAk+9bFrbQ6hpbQSS54yiHrupp6jaPXPA+oyGcjYotZABKo/i9CPevb9EkmikEc3AXG5h90emK+Zvh3d3SaY6Tv8Av4ZCqof619JeDLuy1Cwt7ubEQjOyYyNgVhVpmsJdDrmuIECEyKNxwvPWs7V9S+yQSLF80yrkp3A7ms660yx1LWNWurS6MsFsUAMb5H0FZ+vItnZzTtdGeOCLeT3B7CudRvKxs1ZHmXjfxVNa2beQPtFzcfJFEOjpn7z+leFeIdTlurmdpp1luiQGz29hXceMNZke1l1DcGmcENEo+4fUe1eTFbp7lnkjAd/mwa7FDl2OeUr6FS7DKAcE56E9jXNX1lPcyecnmMB1OK6S6MjMyybQFHTNP0PTL7V79bK1jKpnDzEcJ7VSTMmjF0nQr3UrmK1gR5JCcjA+57mvZ/Cfhe30K3AkQGd/vzHufatXRPDVjolkIYlCyY3GQ9WNWuFmKndJjkbema2hHS4i1biKO8dNrrGoyG7Zqy0S3MZCNF5oGARxketU7aGS+u/LkCD+IlmwMf41fuHgjkiDI4XP31HOK1AtQQzQW+yS3XzU/iX7tTzGaK7imkQx7JUYkdAM9akiu4jp+Y0LEHlT1NLdSTS6TKyoFdUJw3elPWNio6M+hbopq/go7XDRvbZDDo3FfOiRi31GSBiFdSx6cnnpXvXgm5F/8ONO3j5jAEOPpXh3ionTfFWowNHtAkwkgHPPauaj7suU3nqrnPX1w8koLxKp3bf/ANVTQxxz+bNPbonlALl+MmlFv9kuV82JpGYb1XruNWDBO8JlupUik+8qdj7NXUY3L1k91JbtHFBGmPl354FJdqbfEl5cqTjAVO9ZlvdW8e6NUlml67gcDPpSzPMwEl3KqKBwvU0DTLUF1aTx73lk2LwY271G5sRE8ou1bsI88iqtpCtzayTSCMIhOCxwTVciy8k+Wm5s9V5oBs9Q8Ptu8MWTesdaBOazfD4x4Yshgj92ODWlXjVPiZzvcKQmgmkqBE+aWm0UAOpc03NLQA7Ncj43dlewVZDHuL8j8K6yuP8AHTMI7JUXc5LkfpW2H/iIqG5yctzfM6wpKW+bG4j9aS5UxWzPcTCV14AxTp4L5IxcTbVTbniqDOht3aWckDtXqG5q2M9w8e95FMWMgDjFRXF1FDlY7mfLnOQC3J7VQtbhjAqxxbiDke9XodLlM0UqSygStl1XotXFiM+40+QXTrLl8jd81YOq6RbytuEaFscLXZtb3KSTp/rechm64rKu7fEW94SGqXYDgJPD0kKCUxqNx+bB6ele+fs06A1q2rau653jywT6ivLbqB3Ija3JD87vpX1Z8LvD8Gg/DuzjUbXnUTv9TXJifdsaRPNv2j9SLadpmgQktI7iYqOy15Hb2BkQxsQAFwGPGK6H4t60Nc+MNztnIGnp5BFQ2M9u+nsd0ZdxsXeOPrV0YaGdR6nLX2hkWZ85/NbnBrkrjw9HIGk8xkbODGy/rXq4snMqWc1xFcZwcoOlVL2zg8yVEaMsvTcK1cTO55DeeGDFGMoZFbuB0rmr/RntZDFHE5wc78V7UbG8e12s8JxwOKydQ0o+SxyhPQ8VEojTPKo7Z2AiRC7jtjGa1likDLG9sQVHBHOK6o6KkJ34DE44FaFvoYLiXbtOc81PIUjB0vT5ijzHJZfuKRjI9K6Gy0FYr2LUWb5shvJHat2DRnjskuZSMIc8elSJbgmSbdwxBWrjEGyO3sjbeLbnYAkcsQlIU969S8LQTal4U1LT53bcoE4KNjp2rgkt7eLWTNhnYwjfmu68A3ETahqvkKxjNmd351NaOhdPc0dM8RWXhjw9rdtKZFkvI12qCeDjtWJe311/whkE7SSyNdttwzdQPWvWtM0Wwm0rTnm0u0nDp8xlXJry7xr9ntdUe2EflweZtRV6L9K48OuaR0VnY8uv7dbzxPs8kCOJMvEe5rN1Lwtpk96LhN0SD+LPX2rqhDDczTycqPMwHHUioDbxSwNFJHJgHOQe9em42OO+pyS+ANNac+YZJxncSO1b+jaOljcFIYVSMHCjGPz9a0WaOImJZJFLKNwqyjRxW6mCKQsf75oUUJshV4pZgLiXPPKDrU0U0dum2GAIpblm5zUcyMxR1hjVn4+Uc06LyII/Jly8hPHtTtYEKY1khfyYsktkv6fSpFW2MBMlxLCi8AsMmn24mWV41lQd/LI+771bb7RcOiK9vIi/ek29KAHW9gv9qQukzSArk9hVma3jkRvNlYyZ2/L6Goo5mE5afCbflBWtAeVbRbgN7PyM0t0VHc9T+E1yJPBLwBsi3lKDPeuK8faeIPGxJjD+au/kcGt74PXfmafqNqQARMWwKz/iuHj1y2mjDjEf+sHY+lcsP4tjeXwnBb7xpHFvH5JBwXlGdo9qzriWJGe3N0ZJGO7yyM7j9atT3YuAg82Vjn94o9KeLWSWJlcQwlv9WcfNtrrMChbpHIY/OZrUOd5Reefr2FRzRO8glsY2mjBIYy8AVatrO3ErxPLKAvL571Uvbm7N0lpbgxRK2AX6EUBciWY7vs52sjHDHHCVPNcW+m2TeRAHZT97GM1Ytmh+xS+akQAb5pAOPwrOeW1uVaOC5SXLfdxQSepeHp2uPC9lOwwXjBIrRrO0FSnhuzUqFIjAwK0a8WfxMzCkJpM0VIj/2Q==">
+  <div>
+    <h2>Who I am</h2>
+    <p>I'm Sam, a software architect in Brisbane. I work on the software behind energy meters and EV chargers, and I've been doing that for over ten years.</p>
+    <p>I'm from Singapore. My first job was at Accenture, working on Project IRIN, the tax system for Singapore's Inland Revenue. After that I did my military service, then moved to Brisbane to study at QUT, finished my Master of IT with distinction, and built billing software for phone companies before I found my way into energy.</p>
+    <p>I've led a team of six developers and spent a year as acting CTO, but I never stopped writing code. The jobs I enjoy most are the ones where something is slow, expensive or keeps breaking, and nobody is sure why.</p>
+    <p>I like to measure first. Once you can see how big a problem really is, the fix is often smaller than you expected.</p>
+  </div>
+</div></section>
+
+<div class="wrap">
+  <section class="own" id="own">
+    <h2>On my own time I built <a href="https://propertyxray.com.au">Property X-Ray</a></h2>
+    <div><p>A free data hub for Queensland properties. Look up an address to see flood and bushfire maps, zoning, nearby development and past sales in one place.</p>
+    <p>It checks more than 110,000 listings every weekday. About 3,000 people visit each month, with no ads.</p></div>
+  </section>
+
+  <section class="help" id="help">
+    <h2>I like helping others</h2>
+    <p>In 2016 someone on Stack Overflow asked how to get the index inside <code>map()</code>. I answered. That question has now been viewed more than a million times. Here's the answer, as boxes:</p>
+    <div class="loop">
+      <div class="letters" id="letters"></div>
+      <div><code>list.map((item, index) => ...)</code><p id="loopSay" aria-live="polite"></p></div>
+    </div>
+    <div class="given">
+      <div><h3>Stack Overflow</h3><p>Nearly 20,000 reputation from 295 answers. 140 of them were picked as the accepted answer. Mostly JavaScript, Node.js, Docker and InfluxDB.</p><p><a href="https://stackoverflow.com/a/38364482">See the million-view answer</a><br><a href="https://stackoverflow.com/users/4014291/samuel-toh">See my profile</a></p></div>
+      <div><h3>Open source</h3><p>Seven of my changes are in Grafana, the dashboard tool. Three of them:</p><ul><li><a href="https://github.com/grafana/grafana/pull/15470">Reload login settings without a restart</a></li><li><a href="https://github.com/grafana/grafana/pull/15197">Change part of a note on a chart</a></li><li><a href="https://github.com/grafana/grafana/pull/14772">Show an error when a pattern is wrong</a></li></ul><p>I also <a href="https://github.com/influxdata/kapacitor/pull/1436">added a feature to Kapacitor</a>, from the makers of InfluxDB.</p></div>
+      <div><h3>The PhD I didn't finish</h3><p>From 2013 to 2015 I did a PhD at QUT, part time, on top of a full-time job. Honest reason I stopped: I got a bit lazy, and work paid better.</p><p>I still published <a href="https://doi.org/10.1007/978-3-030-04179-3_48">a paper</a> in 2018, and other researchers have cited it 4 times. It's about picking and combining cloud services with a genetic algorithm, which tries many answers and keeps improving the best ones.</p><p>Before that I worked on <a href="https://eprints.qut.edu.au/46710/">BioPatML.NET</a>, a search engine for patterns in biology data.</p><p><a href="https://eprints.qut.edu.au/view/person/Toh,_Yu_Quan_Samuel.html">See all my work at QUT</a></p></div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <h2>More problems I've shrunk</h2>
+    <article class="story"><div><h3>The missing setting that cost 110 MB a day</h3><p>An edit dropped one timeout setting, so a device hung up and redialled every minute. Putting it back fixed it.</p></div>
+      <dl><dt>110 MB a day before</dt><dd><div class="bar"></div></dd><dt>2.3 MB after</dt><dd><div class="bar after" style="--w:2.09%"></div></dd></dl></article>
+    <article class="story"><div><h3>Security fixes that can't wait for a site visit</h3><p>AI is helping people find security holes faster than ever. So a fix has to reach devices in the field quickly, without breaking them.</p><p>We update them over the air. Each device downloads only what changed, so even one on a slow mobile connection can keep up.</p></div>
+      <dl><dt>53.5 MB for a full update</dt><dd><div class="bar"></div></dd><dt>0.6 MB for only what changed</dt><dd><div class="bar after" style="--w:1.12%"></div></dd></dl></article>
+    <div class="ota">
+      <div><h3>Quick is easy. Steady is harder.</h3><p>Nobody is standing next to the device if an update goes wrong. So it keeps two copies of its software, and only ever changes the spare one. Try to break it.</p>
+        <div class="send"><button id="otaGood">Send a fix</button><button id="otaBad">Send a broken one</button></div></div>
+      <div><div class="slots"><div class="slot run"><b>Running</b><div class="bits"></div><span>Version 1</span></div><div class="slot"><b>Spare</b><div class="bits"></div><span>Version 1</span></div></div>
+        <p id="otaSay" aria-live="polite">The device is running version 1.</p></div>
+    </div>
+    <p class="more">And many more along the way, in 20 years of building software.</p>
+  </section>
+</div>
+<footer><div class="wrap"><p>Got something that costs more than it should? Say hello!</p><div><span class="mail"><span class="point" aria-hidden="true">👉</span><a id="mail" href="#">hi (at) stoh (dot) dev</a></span><a href="https://linkedin.com/in/samuelyqtoh">LinkedIn</a><a href="https://github.com/SamuelToh">GitHub</a><a href="https://stackoverflow.com/users/4014291/samuel-toh">Stack Overflow</a><a href="https://eprints.qut.edu.au/view/person/Toh,_Yu_Quan_Samuel.html">Publications</a></div></div></footer>
+
+<script>
+const N = 2800, GREEN = [12,107,71], PINK = [247,163,183], DARK = [11,61,44];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canvas = document.getElementById("stage"), ctx = canvas.getContext("2d"), cap = document.getElementById("cap");
+let W, H;
+
+// A fixed shuffle, so the same squares are always the ones that survive.
+const rank = (() => { const o = [...Array(N).keys()]; let s = 7; for (let i = N - 1; i > 0; i--) { s = s * 16807 % 2147483647; const j = s % (i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; })();
+
+/* ---------- where the squares can go ---------- */
+function gridCells(count) {
+  let s = 40; while (Math.floor(W / s) * Math.floor(H / s) < count) s -= .05;
+  const cols = Math.floor(W / s), rows = Math.ceil(count / cols), x0 = (W - cols * s) / 2, y0 = (H - rows * s) / 2;
+  return Array.from({ length: count }, (_, i) => ({ x: x0 + i % cols * s, y: y0 + Math.floor(i / cols) * s, s }));
+}
+// Fill any drawing with up to `count` squares, or exactly that many. Red areas become pink squares.
+function shapeCells(count, drawShape, exact) {
+  const m = document.createElement("canvas"); m.width = Math.round(W); m.height = Math.round(H);
+  const c = m.getContext("2d", { willReadFrequently: true }); drawShape(c, m.width, m.height);
+  const px = c.getImageData(0, 0, m.width, m.height).data;
+  const fill = s => { const out = []; for (let y = 0; y + s <= m.height; y += s) for (let x = 0; x + s <= m.width; x += s) { const k = ((y + s / 2 | 0) * m.width + (x + s / 2 | 0)) * 4; if (px[k + 3] > 127) out.push({ x, y, s, pink: px[k] > 127 }); } return out; };
+  let lo = 1.5, hi = 30; for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; fill(mid).length >= count ? lo = mid : hi = mid; }
+  return exact ? fill(lo).slice(0, count) : fill(hi).slice(0, count);
+}
+const hidden = (x, y) => ({ x, y, s: 2, c: PINK, a: 0 });
+const place = (cells, colour) => i => cells[i] ? { ...cells[i], c: colour(i, cells[i]), a: 1 } : hidden(W / 2, H / 2);
+
+/* ---------- drawings ---------- */
+const drawName = (c, w, h) => { c.font = '900 100px "Schibsted Grotesk", sans-serif'; const m = c.measureText("SAM"), tall = m.actualBoundingBoxAscent; const k = Math.min(w * .98 / m.width, h * .96 / tall); c.font = `900 ${100 * k}px "Schibsted Grotesk", sans-serif`; c.textAlign = "center"; c.fillText("SAM", w / 2, h / 2 + tall * k / 2); };
+const poly = (c, pts, ox, oy, k) => { c.beginPath(); pts.forEach(([x, y]) => c.lineTo(ox + x * k, oy + y * k)); c.fill(); };
+const drawTowers = (c, w, h) => (w > 700 ? [[1,14,58],[18,11,90],[32,17,44],[52,12,98],[67,15,70],[85,14,50]] : [[2,28,62],[35,27,98],[67,31,78]]).forEach(([x, wide, tall]) => c.fillRect(x / 100 * w, h * (1 - tall / 100), wide / 100 * w, h * tall / 100));
+// An example day of usage: 48 half hours, a small morning peak and a big evening one, with a hole in it.
+function meterDay() {
+  const s = W / 48 / 2.3, rows = Math.min(Math.floor(H / s), 58), base = (H + rows * s) / 2, known = [], gap = [];
+  for (let t = 0; t < 48; t++) {
+    const tall = Math.round(rows * (.2 + .33 * Math.exp(-(((t - 15) / 4) ** 2)) + .76 * Math.exp(-(((t - 38) / 5.5) ** 2))));
+    for (let y = 1; y <= tall; y++) for (let x = 0; x < 2; x++) (t > 27 && t < 36 ? gap : known).push({ x: t * W / 48 + x * s, y: base - y * s, s });
+  }
+  return { known, gap };
+}
+const drawBolt = (c, w, h) => { const k = h / 100; poly(c, [[58,0],[0,58],[42,58],[24,100],[92,38],[50,38],[78,0]], w / 2 - 46 * k, 0, k); };
+// Queenslanders: wide roof, verandah, up on stilts.
+const drawHouses = (c, w, h) => {
+  const n = w > 700 ? 3 : 1, slot = w / n, k = Math.min(slot / 112, h / 92);
+  for (let i = 0; i < n; i++) {
+    const x = slot * (i + .5) - 50 * k, y = (h - 90 * k) / 2, r = (a, b, d, e, pink) => { c.fillStyle = pink ? "#f00" : "#000"; c.fillRect(x + a * k, y + b * k, d * k, e * k); };
+    c.fillStyle = "#000"; poly(c, [[24,0],[76,0],[100,30],[0,30]], x, y, k);
+    r(7,30,86,38); r(16,38,16,16,true); r(68,38,16,16,true); r(43,38,14,30,true);
+    [7,28,66,87].forEach(p => r(p,68,6,22)); r(42,68,16,22);
+  }
+};
+
+/* ---------- the achievements ---------- */
+const scenes = [
+  { finds: [["61 KB an hour", "An idle VPN, just staying connected"], ["240 KB", "Every restart, every single night"], ["1 text message", "Turns the VPN back on when support needs it"], ["To the byte", "Checked against the phone carrier's records"]],
+    big: "89%", label: "less mobile data", text: "One field device went from about 2.8 MB a day to 0.3 MB. I tracked every byte, then removed what it didn't need.",
+    steps: () => { const g = gridCells(N), col = i => rank[i] < 310 ? GREEN : PINK, full = place(g, col);
+      return [{ say: "Each square is 1 KB. This is what the device used in a day: 2,800 of them.", at: full },
+              { say: "The pink was waste. About 310 squares are left, and the device still does the same job.", fall: true, at: i => rank[i] < 310 ? full(i) : { ...full(i), y: H + 60 + rank[i] % 90, a: 0 } }]; } },
+  { finds: [["Lookup table", "\"Equals\" goes straight to the answer"], ["Balanced tree", "\"Bigger than\" takes about 40 checks, not a million"], ["Short memory", "Forgets the searches nobody repeats"]],
+    big: "1M+", label: "devices and data points", text: "I designed the fast in-memory search that took an energy platform from a few thousand devices and data points past a million. The full story is just below.",
+    steps: () => { const g = gridCells(2500).sort((a, b) => Math.hypot(a.x - W / 2, a.y - H / 2) - Math.hypot(b.x - W / 2, b.y - H / 2)), at = place(g, i => i < 10 ? DARK : i % 9 ? GREEN : PINK);
+      return [{ say: "Each square is about 400 devices and data points. It started with this many.", at: i => i < 10 ? at(i) : hidden(W / 2, H / 2) },
+              { say: "And grew to over a million.", ripple: true, at }]; } },
+  { finds: [["Similar day", "Borrows readings from a day like this one"], ["Average day", "Up to 4 weeks back, skipping public holidays"], ["Straight line", "Joins the readings on each side of a gap"], ["False zeros", "Catches an outage that looks like no usage"]],
+    big: "18k+", label: "apartments, every day", text: "Every day my software turns their meter readings into billing files (NEM12), fills the gaps and sends them off, so building owners can bill on time.",
+    steps: () => { const { known, gap } = meterDay(), day = [...known, ...gap], full = place(day, i => i < known.length ? GREEN : PINK);
+      return [{ say: "One day of electricity, a bar for every half hour. Some readings never arrived.", hold: 1900, at: i => i >= known.length && day[i] ? { ...full(i), y: -40, a: 0 } : full(i) },
+              { say: "So my software works out the missing part from what it does know.", hold: 1900, at: full },
+              { say: "Then the files go off to billing, every day. Each square is about 8 apartments.", at: place(shapeCells(2250, drawTowers), (i, c) => Math.round(c.x / c.s) % 4 === 1 && Math.round(c.y / c.s) % 3 === 1 ? PINK : GREEN) }]; } },
+  { finds: [["Modbus", "The language the chargers speak"], ["450+ sites", "In our first US project"], ["Cars too", "The platform later took in car data as well"]],
+    big: "2,000+", label: "EV chargers online", text: "On our first US project, I designed the first drivers that let the platform read and talk to more than 2,000 electric car chargers.",
+    steps: () => [{ say: "Each square is one charger.", at: place(shapeCells(2000, drawBolt, true), i => rank[i] % 8 ? GREEN : PINK) }] },
+  { finds: [["New country", "Helped set up the US business"], ["Insurers", "I answered their security questions"], ["Today", "Senior engineer, reporting to the CTO"]],
+    big: "1 year", label: "as acting CTO", text: "I ran engineering while the CTO was on leave, and led the security questionnaires for insurers and US customers.",
+    steps: () => { const wide = W > 700, cols = wide ? 6 : 4, rows = 12 / cols, s = Math.min(W / (cols * 8), H / (rows * 6)), days = [31,28,31,30,31,30,31,31,30,31,30,31], cells = [];
+      const x0 = (W - (cols * 8 - 1) * s) / 2, y0 = (H - (rows * 6 - 1) * s) / 2;
+      days.forEach((n, m) => { for (let d = 0; d < n; d++) cells.push({ x: x0 + (m % cols * 8 + d % 7) * s, y: y0 + (Math.floor(m / cols) * 6 + Math.floor(d / 7)) * s, s, m }); });
+      return [{ say: "Each square is a day. Twelve months of them.", at: place(cells, (i, c) => c.m % 2 ? PINK : GREEN) }]; } },
+  { finds: [["1.1 million", "Past sales"], ["1.8 million", "Land valuations"], ["260,000", "Development applications"], ["110,000+", "Listings checked every weekday"]],
+    big: "3.6M", label: "addresses, my own project", text: "Property X-Ray, built on my own time. Every Queensland address I could find, with flood, fire, zoning and sales matched to it.",
+    steps: () => [{ say: "Each square is about 1,300 Queensland addresses.", at: place(shapeCells(N, drawHouses), (i, c) => c.pink ? PINK : GREEN) }] }
+];
+const home = { finds: [["Singapore", "Started at Accenture, on the IRIN tax project"], ["QUT", "Master of IT, with distinction"], ["6 developers", "The team I led and mentored"], ["1 million views", "On a question I answered for free"]],
+  steps: () => [{ say: "About 2,800 little squares, with something hidden underneath. " + (matchMedia("(hover: hover)").matches ? "Move over them to look." : "Drag across them to look."), at: place(shapeCells(N, drawName), i => rank[i] % 9 ? GREEN : PINK) }] };
+
+/* ---------- moving the squares ---------- */
+const sq = Array.from({ length: N }, () => ({ x: 0, y: 0, s: 4, c: [...PINK], a: 0, ox: 0, oy: 0 }));
+let moveStart = 0, moving = false, longest = 0, frame = 0, timer, current = null;
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+
+let readyTimer, demo;
+function go(step, instant, last) {
+  cap.textContent = step.say; longest = 0; lay.ready(false); clearTimeout(readyTimer);
+  sq.forEach((p, i) => {
+    p.from = { x: p.x, y: p.y, s: p.s, c: p.c, a: p.a }; p.to = step.at(i);
+    const d = step.ripple ? Math.hypot(p.to.x - W / 2, p.to.y - H / 2) / W * 1500 : step.fall ? rank[i] % 700 : p.to.x / W * 350 + rank[i] % 250;
+    p.delay = d; p.time = step.fall ? 700 : 900; p.fall = step.fall; p.bend = step.fall || step.ripple ? 0 : (rank[i] % 100 - 50) * 1.6;
+    longest = Math.max(longest, d + p.time);
+    if (instant) { Object.assign(p, p.to); p.ox = p.oy = 0; }
+  });
+  moving = !instant; moveStart = performance.now(); wake();
+  if (last) readyTimer = setTimeout(() => lay.ready(true), instant ? 0 : longest + 150);
+}
+function show(scene, instant) {
+  clearTimeout(timer); if (current !== scene) lay.reset(scene); current = scene;
+  const steps = scene.steps();
+  if (instant || calm) return go(steps.at(-1), true, true);
+  const run = k => { const last = k === steps.length - 1; go(steps[k], false, last); if (!last) timer = setTimeout(() => run(k + 1), longest + (steps[k].hold || 1100)); };
+  run(0);
+}
+const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
+function tick(now) {
+  frame = 0; let busy = moving; ctx.clearRect(0, 0, W, H); if (lay.move()) busy = true;
+  for (const p of sq) {
+    if (moving) {
+      const t = Math.min(1, Math.max(0, (now - moveStart - p.delay) / p.time)), e = p.fall ? t * t : ease(t), f = p.from, g = p.to;
+      p.x = f.x + (g.x - f.x) * e; p.y = f.y + (g.y - f.y) * e + Math.sin(Math.PI * e) * p.bend; p.s = f.s + (g.s - f.s) * e; p.a = f.a + (g.a - f.a) * (p.fall ? t ** 6 : e);
+      p.c = t === 1 ? g.c : f.c.map((v, k) => v + (g.c[k] - v) * e);
+    }
+    // Squares get out of the lens and crowd around its edge.
+    let tx = 0, ty = 0;
+    if (lens.r > 1) { const dx = p.x + p.s / 2 - lens.x, dy = p.y + p.s / 2 - lens.y, d = Math.hypot(dx, dy) || 1; if (d < lens.r + 6) { const k = lens.r + 4 + d * .14 - d; tx = dx / d * k; ty = dy / d * k; } }
+    p.ox += (tx - p.ox) * (calm ? 1 : .24); p.oy += (ty - p.oy) * (calm ? 1 : .24);
+    if (Math.abs(tx - p.ox) + Math.abs(ty - p.oy) > .1) busy = true;
+    if (p.a < .02) continue;
+    ctx.globalAlpha = p.a; ctx.fillStyle = `rgb(${p.c[0] | 0},${p.c[1] | 0},${p.c[2] | 0})`;
+    const z = p.s - Math.max(.8, p.s * .17); ctx.fillRect(p.x + p.ox, p.y + p.oy, z, z);
+  }
+  lay.draw();
+  if (moving && now - moveStart > longest) moving = false;
+  if (busy) wake();
+}
+function size() { const r = canvas.getBoundingClientRect(), d = devicePixelRatio || 1; W = r.width; H = r.height; canvas.width = W * d; canvas.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+/* ---------- the X-ray lens: what's hidden under the squares ---------- */
+const lens = { x: 0, y: 0, r: 0 };
+const lay = (() => {
+  const stageBox = document.getElementById("stageBox"), count = document.getElementById("count"), all = document.getElementById("all"), list = document.getElementById("finds");
+  let finds = [], ready = false, at = null, open = false, used = false, peek = null, peekTimer, leaveTimer, aim = { x: 0, y: 0, r: 0 };
+  const seen = new Map();
+  const full = () => Math.min(108, H * .33, W * .245);
+  const spots = () => { const n = finds.length, wide = W > 700; const xy = wide ? (n === 4 ? [[.13,.36],[.38,.64],[.63,.36],[.87,.64]] : [[.16,.38],[.5,.6],[.84,.38]]) : (n === 4 ? [[.26,.3],[.74,.3],[.26,.72],[.74,.72]] : [[.26,.32],[.74,.32],[.5,.7]]); finds.forEach((f, i) => { f.x = xy[i][0] * W; f.y = xy[i][1] * H; }); };
+  function status() {
+    stageBox.querySelectorAll(".ping").forEach(p => p.remove());
+    const got = finds.filter(f => f.found).length;
+    count.textContent = got === finds.length ? "You found them all" : `${got} of ${finds.length} found`;
+    if (ready && !open) finds.filter(f => !f.found).forEach(f => { const p = document.createElement("i"); p.className = "ping"; p.textContent = "?"; p.setAttribute("aria-hidden", "true"); p.style.left = f.x + "px"; p.style.top = f.y + "px"; stageBox.append(p); f.ping = p; });
+  }
+  function reset(scene) {
+    if (!seen.has(scene)) seen.set(scene, scene.finds.map(([title, note]) => ({ title, note, found: false })));
+    finds = seen.get(scene); open = false; all.setAttribute("aria-pressed", "false"); all.textContent = "Show all"; peek = null; clearTimeout(peekTimer);
+    list.replaceChildren(...finds.map(f => { const li = document.createElement("li"); li.textContent = `${f.title}: ${f.note}`; return li; })); spots(); status();
+  }
+  function setReady(on) {
+    ready = on; spots(); status(); clearTimeout(peekTimer); peek = null;
+    // Until someone tries the lens, open it once on the first find to show how it works.
+    if (on && !used && !calm) peekTimer = setTimeout(() => { peek = finds[0]; wake(); peekTimer = setTimeout(() => { peek = null; wake(); }, 2300); }, 500);
+  }
+  function move() {
+    const R = full(); let near = peek;
+    if (at && ready && !open) near = finds.find(f => Math.hypot(f.x - at.x, f.y - at.y) < R * .72);
+    if (open) aim = { x: W / 2, y: H / 2, r: Math.hypot(W, H) / 2 + 12 };
+    else if (near) aim = { x: near.x, y: near.y, r: R };
+    else if (at) aim = { x: at.x, y: at.y, r: R * .55 };
+    else aim.r = 0;
+    if (lens.r < 2 && aim.r) { lens.x = aim.x; lens.y = aim.y; }
+    const pull = calm ? 1 : .2; let left = 0;
+    ["x", "y", "r"].forEach(k => { lens[k] += (aim[k] - lens[k]) * pull; left += Math.abs(aim[k] - lens[k]); });
+    if (at && near && !near.found && lens.r > R * .8) { near.found = true; status(); }
+    return left > .3;
+  }
+  function wrap(text, width) { const out = [""]; text.split(" ").forEach(w => { const t = (out.at(-1) + " " + w).trim(); if (ctx.measureText(t).width > width && out.at(-1)) out.push(w); else out[out.length - 1] = t; }); return out; }
+  function draw() {
+    if (lens.r < 2) return;
+    const R = full(), font = '"Schibsted Grotesk", sans-serif', small = R < 90 ? 13 : 15;
+    ctx.save(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(lens.x, lens.y, lens.r, 0, 7); ctx.clip(); ctx.fillStyle = "#0B3D2C"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#2B5E4B"; for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) ctx.fillRect(x - 1, y - 1, 2, 2);
+    if (ready) {
+      // A line joins the finds, so anyone who gets lost can follow it.
+      ctx.strokeStyle = "#F7A3B7"; ctx.lineWidth = 2; ctx.setLineDash([6, 7]); ctx.beginPath(); finds.forEach(f => ctx.lineTo(f.x, f.y)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      finds.forEach(f => {
+        ctx.fillStyle = "#0B3D2C"; ctx.beginPath(); ctx.arc(f.x, f.y, R * .94, 0, 7); ctx.fill();
+        ctx.font = `900 30px ${font}`; const size = Math.min(30, 30 * R * 1.62 / ctx.measureText(f.title).width);
+        ctx.font = `500 ${small}px ${font}`; const lines = wrap(f.note, R * 1.5), tall = size + 8 + lines.length * small * 1.3; let y = f.y - tall / 2 + size / 2;
+        ctx.fillStyle = "#F7A3B7"; ctx.font = `900 ${size}px ${font}`; ctx.fillText(f.title, f.x, y);
+        y += size / 2 + 8 + small * .65; ctx.fillStyle = "#fff"; ctx.font = `500 ${small}px ${font}`; lines.forEach(l => { ctx.fillText(l, f.x, y); y += small * 1.3; });
+      });
+    }
+    ctx.restore();
+  }
+  const where = e => { const r = canvas.getBoundingClientRect(); clearTimeout(leaveTimer); clearTimeout(peekTimer); peek = null; used = true; at = { x: e.clientX - r.left, y: e.clientY - r.top }; wake(); };
+  canvas.addEventListener("pointermove", where); canvas.addEventListener("pointerdown", where);
+  // After a tap, leave the lens open long enough to read.
+  ["pointerleave", "pointercancel"].forEach(n => canvas.addEventListener(n, e => { clearTimeout(leaveTimer); leaveTimer = setTimeout(() => { at = null; wake(); }, e.pointerType === "touch" ? 4000 : 0); }));
+  all.onclick = () => { open = !open; used = true; peek = null; clearTimeout(demo); clearTimeout(peekTimer); all.setAttribute("aria-pressed", String(open)); all.textContent = open ? "Close" : "Show all"; status(); wake(); };
+  canvas.addEventListener("pointermove", () => clearTimeout(demo), { once: true });
+  return { reset, ready: setReady, move, draw };
+})();
+
+/* ---------- tiles: one open at a time ---------- */
+const tiles = scenes.map(s => {
+  const b = document.createElement("button"); b.className = "tile"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", `${s.big} ${s.label}. ${s.text}`);
+  b.innerHTML = `<span class="turn"><span class="face front"><b>${s.big}</b><span>${s.label}</span></span><span class="face back"><b>${s.big}</b><span>${s.text}</span></span></span>`;
+  b.onclick = () => { clearTimeout(demo); flip(b.getAttribute("aria-pressed") === "true" ? null : s); };
+  document.getElementById("tiles").append(b); return b;
+});
+function flip(scene) { tiles.forEach((b, i) => b.setAttribute("aria-pressed", String(scenes[i] === scene))); canvas.setAttribute("aria-label", scene ? `Squares showing ${scene.big} ${scene.label}` : "2,800 small squares spelling SAM"); show(scene || home); }
+
+document.fonts.load('900 100px "Schibsted Grotesk"').catch(() => {}).then(() => {
+  size(); sq.forEach((p, i) => { p.x = rank[i] * 97 % W; p.y = -20 - rank[i] % 300; });
+  show(home);
+  // Open the first tile once, so people see that tiles do something.
+  if (!calm) demo = setTimeout(() => flip(scenes[0]), 6000);
+  let lastW = innerWidth; addEventListener("resize", () => { if (innerWidth === lastW && Math.abs(canvas.getBoundingClientRect().height - H) < 1) return; lastW = innerWidth; size(); lay.reset(current); show(current, true); });
+});
+
+/* ---------- bars shrink when you reach them ---------- */
+if (!calm) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("seen"); io.unobserve(e.target); } }), { threshold: .6 }); document.querySelectorAll(".story").forEach(s => { s.classList.add("anim"); io.observe(s); }); }
+
+/* ---------- the hardest problem: a real search tree, running live ---------- */
+class SearchTree {
+  constructor(selfBalancing) { this.balance = selfBalancing; this.root = null; this.frames = []; }
+  add(v) {
+    const n = { v, red: this.balance, l: null, r: null, up: null };
+    let p = null, at = this.root;
+    while (at) { p = at; at = v < at.v ? at.l : at.r; }
+    n.up = p; if (!p) this.root = n; else if (v < p.v) p.l = n; else p.r = n;
+    this.snap(); if (this.balance) this.repair(n);
+  }
+  rotate(x, down, lift) {
+    const y = x[lift]; x[lift] = y[down]; if (y[down]) y[down].up = x;
+    y.up = x.up; if (!x.up) this.root = y; else if (x === x.up.l) x.up.l = y; else x.up.r = y;
+    y[down] = x; x.up = y;
+  }
+  // Standard red-black repair: recolour if the uncle is red, otherwise rotate.
+  repair(n) {
+    let changed = false;
+    while (n.up && n.up.red) {
+      changed = true;
+      const g = n.up.up, side = n.up === g.l ? "l" : "r", other = side === "l" ? "r" : "l", uncle = g[other];
+      if (uncle && uncle.red) { n.up.red = uncle.red = false; g.red = true; n = g; continue; }
+      if (n === n.up[other]) { n = n.up; this.rotate(n, side, other); }
+      n.up.red = false; g.red = true; this.rotate(g, other, side);
+    }
+    if (this.root.red) { this.root.red = false; changed = true; }
+    if (changed) this.snap();
+  }
+  snap() {
+    const out = []; const walk = (n, depth) => { if (!n) return; walk(n.l, depth + 1); out.push({ v: n.v, depth, red: n.red, up: n.up && n.up.v }); walk(n.r, depth + 1); };
+    walk(this.root, 0); this.frames.push(out);
+  }
+  path(v) { const p = []; let n = this.root; while (n) { p.push(n.v); if (n.v === v) break; n = v < n.v ? n.l : n.r; } return p; }
+}
+
+(() => {
+  const box = document.getElementById("tree"), c = box.getContext("2d"), say = document.getElementById("treeSay"), tabs = [...document.querySelectorAll(".stepTab")];
+  const COUNT = 15, FIND = 2, BLUSH = "#FBD3DC", INKY = "#0B3D2C", ROSE = "#F7A3B7", LEAF = "#0C6B47";
+  const mixed = [7, 11, 3, 13, 5, 1, 9, 14, 6, 10, 2, 12, 4, 8, 15], falling = Array.from({ length: COUNT }, (_, i) => COUNT - i);
+  const build = balanced => { const t = new SearchTree(balanced); falling.forEach(v => t.add(v)); return t; };
+  const lean = build(false), even = build(true);
+  const steps = [
+    { frames: [null], look: mixed, wait: 0, text: "The old server read the whole table for every search. That's fine with a few thousand rows, and slow with a lot more. Watch it look for the number 2." },
+    { frames: [null], look: [FIND], wait: 0, text: "In 2019 I designed a search that runs in memory. It keeps a lookup table, so \"equals 2\" goes straight there. But \"bigger than 2\" still had to check every value." },
+    { frames: lean.frames, look: lean.path(FIND), wait: 150, text: "In 2024 we added a search tree: smaller goes left, bigger goes right. The first version missed a case. If numbers arrived from high to low, it grew into one long line." },
+    { frames: even.frames, look: even.path(FIND), wait: 230, text: "I made the tree fix its own shape on every add and every delete, and wrote tests that check it. Same numbers, same order, but now no branch can run off into a long line." }
+  ];
+  tabs.forEach((t, i) => t.querySelector("span").textContent = `${steps[i].look.length} ${steps[i].look.length === 1 ? "check" : "checks"}`);
+
+  const nodes = Array.from({ length: COUNT }, (_, i) => ({ v: i + 1, x: 0, y: 0, a: 0, k: 1 }));
+  let w, h, z, step = -1, frame = null, lit = [], links = [], raf = 0, jobs = [], auto = true;
+  const measure = () => { const r = box.getBoundingClientRect(), d = devicePixelRatio || 1; w = r.width; h = r.height; box.width = w * d; box.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); z = Math.min(44, w / COUNT * .88); };
+  function aim() {
+    const slot = w / COUNT, deepest = frame ? Math.max(1, ...frame.map(f => f.depth)) : 0, gap = Math.min(z * 1.55, (h - z * 1.3) / deepest);
+    const top = frame ? Math.max(z * .65, (h - gap * deepest) / 2) : 0;
+    nodes.forEach(n => {
+      const f = frame && frame.find(f => f.v === n.v), i = step === 0 ? mixed.indexOf(n.v) : n.v - 1;
+      n.on = !frame || !!f; n.red = f && f.red;
+      if (n.on && n.a < .02 && f) { n.x = slot * (n.v - .5); n.y = -z; }
+      n.tx = slot * (i + .5); n.ty = frame ? (f ? top + f.depth * gap : n.y) : h / 2;
+    });
+    links = frame ? frame.filter(f => f.up).map(f => [nodes[f.v - 1], nodes[f.up - 1]]) : [];
+    if (!raf) raf = requestAnimationFrame(paint);
+  }
+  function paint() {
+    raf = 0; let busy = false; const pull = calm ? 1 : .17;
+    nodes.forEach(n => { const ta = n.on ? 1 : 0, tk = lit.includes(n.v) && n.v === FIND ? 1.28 : 1; [["x", n.tx], ["y", n.ty], ["a", ta], ["k", tk]].forEach(([p, to]) => { n[p] += (to - n[p]) * pull; if (Math.abs(to - n[p]) > .01) busy = true; }); });
+    c.clearRect(0, 0, w, h); c.lineWidth = Math.max(1.5, z / 14);
+    links.forEach(([a, b]) => { const on = lit.includes(a.v) && lit.includes(b.v); c.globalAlpha = Math.min(a.a, b.a); c.strokeStyle = on ? LEAF : "#A9BDB4"; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); });
+    c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 ${Math.max(11, z * .46)}px "Schibsted Grotesk", sans-serif`;
+    nodes.forEach(n => {
+      const seen = lit.includes(n.v), s = z * n.k, dark = seen || (step === 3 && !n.red);
+      c.globalAlpha = n.a; c.fillStyle = seen ? LEAF : step === 3 ? (n.red ? ROSE : INKY) : BLUSH; c.fillRect(n.x - s / 2, n.y - s / 2, s, s);
+      c.fillStyle = dark ? "#fff" : INKY; c.fillText(n.v, n.x, n.y + 1);
+    });
+    c.globalAlpha = 1; if (busy) raf = requestAnimationFrame(paint);
+  }
+  const later = (fn, ms) => jobs.push(setTimeout(fn, ms));
+  function play(i, instant) {
+    jobs.forEach(clearTimeout); jobs = []; step = i; lit = []; const s = steps[i];
+    tabs.forEach((t, k) => t.setAttribute("aria-pressed", String(k === i))); say.textContent = s.text;
+    if (instant) { frame = s.frames.at(-1); lit = [...s.look]; aim(); nodes.forEach(n => Object.assign(n, { x: n.tx, y: n.ty, a: n.on ? 1 : 0 })); return; }
+    if (s.wait) nodes.forEach(n => n.a = 0);
+    s.frames.forEach((f, k) => later(() => { frame = f; aim(); }, k * s.wait));
+    const ready = s.frames.length * s.wait + 900, pace = i === 0 ? 130 : 260;
+    s.look.forEach((v, k) => later(() => { lit = i === 1 ? [v] : [...lit, v]; aim(); }, ready + k * pace));
+    if (auto && i < 3) later(() => play(i + 1), ready + s.look.length * pace + 3600);
+  }
+  tabs.forEach((t, i) => t.onclick = () => { auto = false; play(i, calm); });
+  measure(); addEventListener("resize", () => { const old = w; measure(); if (w !== old && step >= 0) play(step, true); });
+  if (calm) play(3, true);
+  else { step = 0; aim(); new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); if (auto) play(0); } }, { threshold: .7 }).observe(box); }
+})();
+
+/* ---------- the million-view answer, as boxes ---------- */
+(() => {
+  const row = document.getElementById("letters"), say = document.getElementById("loopSay"); let i = 0, timer;
+  const boxes = [..."hello"].map((ch, k) => { const b = document.createElement("button"); b.innerHTML = `${ch}<small>${k}</small>`; b.setAttribute("aria-label", `Letter ${ch}, index ${k}`); row.append(b); return b; });
+  const pick = k => { i = k; boxes.forEach((b, j) => b.classList.toggle("on", j === k)); say.textContent = `item is "${"hello"[k]}" and index is ${k}`; };
+  const stop = () => { clearInterval(timer); timer = null; };
+  boxes.forEach((b, k) => ["pointerenter", "focus", "click"].forEach(n => b.addEventListener(n, () => { stop(); io.disconnect(); pick(k); })));
+  // Walk through the word twice when it comes into view, then rest.
+  const io = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; io.disconnect(); let n = 0; timer = setInterval(() => { if (++n > 9) return stop(); say.removeAttribute("aria-live"); pick(n % 5); }, 800); }, { threshold: .8 });
+  pick(0); if (!calm) io.observe(row);
+})();
+
+/* ---------- each fix finds the next limit ---------- */
+(() => {
+  const cv = document.getElementById("lim"), c = cv.getContext("2d"), $ = id => document.getElementById(id), PINKY = "#F7A3B7", LEAF = "#2FA873", MANY = 320;
+  let w, h, at = 0, raf = 0, timers = [], boxes = [], line = null, shake = 0;
+  const bits = Array.from({ length: MANY }, () => ({ x: 0, y: 0, s: 8, a: 0, pink: false }));
+  const inside = (b, i, s) => { const cols = Math.floor((b.w - 8) / s), pad = (b.w - cols * s) / 2; return { x: b.x + pad + i % cols * s, y: b.y + b.h - 5 - (Math.floor(i / cols) + 1) * s, s }; };
+  const gone = b => ({ x: b.x + b.w / 2, y: h + 20, s: 6, a: 0 });
+  const above = (b, i) => ({ x: b.x + (i * 37 % 100) / 100 * b.w, y: -20, s: 6, a: 0 });
+  const tank = () => ({ x: w * .2, y: h * .14, w: w * .6, h: h * .8 });
+  // Square size that fills `part` of a box with `n` squares.
+  const fit = (b, n, part) => { let s = 40; while (Math.ceil(n / Math.floor((b.w - 8) / s)) * s > (b.h - 8) * part) s -= .1; return s; };
+  // A web of five rings and eight spokes, 320 squares in all, listed from the middle out.
+  const web = rings => {
+    const gap = Math.min(w, h) * .47 / 5, size = gap * .27, spots = [], at = (r, t) => [w / 2 + r * Math.cos(t), h / 2 + r * Math.sin(t)];
+    for (let k = 1; k <= 5; k++) for (let side = 0; side < 8; side++) {
+      const t = side * Math.PI / 4 + Math.PI / 8, [x1, y1] = at(k * gap, t), [x2, y2] = at(k * gap, t + Math.PI / 4);
+      for (let n = 0; n < 2 * k; n++) { const f = n / (2 * k), sag = 1 - .28 * f * (1 - f) * 2; spots.push([w / 2 + (x1 + (x2 - x1) * f - w / 2) * sag, h / 2 + (y1 + (y2 - y1) * f - h / 2) * sag, k]); }
+      [1, 2].forEach(n => spots.push([...at((k - n / 3) * gap, t), k]));
+    }
+    return i => { const [x, y, k] = spots[i], on = k <= rings; return { x: on ? x - size / 2 : w / 2, y: on ? y - size / 2 : h / 2, s: size, a: on ? 1 : 0, pink: k > 3 }; };
+  };
+  const limits = [
+    { title: "One process", next: "Then what broke?", pic: "Four processor cores. One is full of data and the other three are empty.",
+      what: "JavaScript can't share normal objects between threads. So the whole in-memory search had to live inside one Node.js process, however many cores the server had.",
+      fix: "We couldn't add more workers, so we made each search do less work. That's where the tree came in.",
+      steps: [() => { const g = w * .03, bw = (w - g * 3) / 4; boxes = [0, 1, 2, 3].map(k => ({ x: k * (bw + g), y: h * .14, w: bw, h: h * .8, label: k ? "Idle" : "Us" })); line = null; const s = fit(boxes[0], 200, .9); return i => i < 200 ? { ...inside(boxes[0], i, s), a: 1 } : { ...above(boxes[0], i) }; }] },
+    { title: "The cache kept growing", next: "Then what broke?", pic: "A memory box fills up, then the squares nobody uses drop out.",
+      what: "We saved the result of every search so the next one was instant. More customers meant more searches, and the cache never stopped growing.",
+      fix: "So in 2020 I taught it to forget. When it gets full, the searches people use least are the first to go. Later we found searches that skipped that rule, and closed that gap too.",
+      steps: [() => { const b = tank(); boxes = [{ ...b, label: "Memory" }]; line = null; const s = fit(b, MANY, .97); return i => ({ ...inside(b, i, s), a: 1, pink: i >= 150 }); },
+              () => { const b = tank(), s = fit(b, MANY, .97); return i => i < 150 ? { ...inside(b, i, s), a: 1 } : gone(b); }] },
+    { title: "Node's own memory limit", next: "What comes next?", pic: "Squares pile up past a limit line. Then the limit rises and the squares shrink to fit under it.",
+      what: "Node.js only lets a program use so much memory. The data itself kept growing, and going past that line means the server crashes.",
+      fix: "We raised the limit, packed each record into less space, and built a way to look inside the running server to see what was eating the memory.",
+      steps: [() => { const b = tank(); boxes = [{ ...b, label: "Memory" }]; line = .62; const s = fit(b, MANY, .82); return i => ({ ...inside(b, i, s), a: 1, pink: MANY - i < MANY * .26 }); },
+              () => { const b = tank(); line = .86; const s = fit(b, MANY, .5); return i => ({ ...inside(b, i, s), a: 1 }); }], bump: true },
+    { title: "My design philosophy", next: "Start again", pic: "A small spiderweb of squares grows new rings around the outside.",
+      what: "There will be another limit. There always is. I'd only knock everything down and rebuild when there's really no other way.",
+      fix: "I like software to grow like a spiderweb. Keep the threads that hold, patch the ones that break, and add a test so they stay fixed. Customers keep the product they know, and the team keeps building on what it knows best.",
+      steps: [() => { boxes = []; line = null; return web(3); }, () => web(5)] }
+  ];
+  const wake = () => { if (!raf) raf = requestAnimationFrame(paint); };
+  function paint() {
+    raf = 0; let busy = false; const pull = calm ? 1 : 0;
+    c.clearRect(0, 0, w, h); c.save(); if (shake > .3) { c.translate(Math.sin(shake * 3) * shake, 0); shake *= .93; busy = true; }
+    c.font = '700 15px "Schibsted Grotesk", sans-serif'; c.textBaseline = "alphabetic"; c.lineWidth = 2;
+    boxes.forEach(b => { c.globalAlpha = 1; c.strokeStyle = "#6E9686"; c.strokeRect(b.x + 1, b.y, b.w - 2, b.h); c.fillStyle = "#C9DDD4"; c.fillText(b.label, b.x + 1, b.y - 9); });
+    bits.forEach((p, i) => {
+      const k = pull || .07 + i % 11 * .008; ["x", "y", "s", "a"].forEach(q => { p[q] += (p.to[q] - p[q]) * k; if (Math.abs(p.to[q] - p[q]) > .05) busy = true; });
+      if (p.a < .03) return; c.globalAlpha = Math.min(1, p.a); c.fillStyle = p.pink ? PINKY : LEAF; c.fillRect(p.x, p.y, p.s * .84, p.s * .84);
+    });
+    if (line) { const b = boxes[0], y = b.y + b.h * (1 - line); c.globalAlpha = 1; c.setLineDash([8, 6]); c.strokeStyle = "#fff"; c.beginPath(); c.moveTo(b.x - 14, y); c.lineTo(b.x + b.w + 14, y); c.stroke(); c.setLineDash([]); c.fillStyle = "#fff"; c.fillText("Limit", b.x + b.w + 18, y + 5); }
+    c.restore(); if (busy) wake();
+  }
+  function step(l, k) { const f = l.steps[k](); bits.forEach((p, i) => { p.to = f(i); p.pink = !!p.to.pink || (p.to.a === 0 && p.pink); }); if (l.bump && k === 0 && !calm) timers.push(setTimeout(() => { shake = 9; wake(); }, 900)); wake(); }
+  function show(i, still) {
+    timers.forEach(clearTimeout); timers = []; at = i; const l = limits[i];
+    $("limTitle").textContent = l.title; $("limWhat").textContent = l.what; $("limFix").textContent = l.fix; $("limNext").textContent = l.next; $("limBack").hidden = i === 0; cv.setAttribute("aria-label", l.pic);
+    if (still || calm) { l.steps.forEach((_, k) => step(l, k)); bits.forEach(p => Object.assign(p, p.to)); return; }
+    step(l, 0); if (l.steps[1]) timers.push(setTimeout(() => step(l, 1), 2600));
+  }
+  const measure = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; w = r.width; h = r.height; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); };
+  $("limNext").onclick = () => show((at + 1) % limits.length); $("limBack").onclick = () => { show(at - 1); if (at === 0) $("limNext").focus(); };
+  measure(); show(0, true); addEventListener("resize", () => { const old = w; measure(); if (w !== old) show(at, true); });
+})();
+
+/* ---------- two copies: update the spare, try it, go back if it fails ---------- */
+(() => {
+  const slots = [...document.querySelectorAll(".slot")], say = document.getElementById("otaSay"), buttons = [document.getElementById("otaGood"), document.getElementById("otaBad")];
+  const changed = [10, 11, 18, 19, 29, 37]; let live = 0, version = 1;
+  slots.forEach(s => s.querySelector(".bits").innerHTML = "<i></i>".repeat(48));
+  const bits = s => [...s.querySelectorAll("i")], wait = ms => new Promise(r => setTimeout(r, calm ? Math.min(ms, 900) : ms));
+  const run = i => slots.forEach((s, k) => { s.classList.toggle("run", k === i); s.querySelector("b").textContent = k === i ? "Running" : "Spare"; });
+  async function send(good) {
+    buttons.forEach(b => b.disabled = true);
+    const spare = slots[1 - live], next = version + 1, name = spare.querySelector("span"), old = name.textContent;
+    say.textContent = "Only the changed squares are sent. The running copy isn't touched.";
+    for (const c of changed) { bits(spare)[c].className = good ? "new" : "bad"; await wait(260); }
+    name.textContent = `Version ${next}`; await wait(1500);
+    run(1 - live); say.textContent = `The device restarts on version ${next} and checks that it still works.`; await wait(2600);
+    if (good) { live = 1 - live; version = next; say.textContent = `All good. It keeps version ${next}, and the old copy becomes the spare.`; }
+    else { run(live); say.textContent = `Something's wrong, so it goes back to version ${version} by itself. No site visit needed.`; await wait(2200); name.textContent = old; }
+    bits(spare).forEach(b => b.className = ""); buttons.forEach(b => b.disabled = false);
+  }
+  buttons[0].onclick = () => send(true); buttons[1].onclick = () => send(false);
+})();
+
+/* Built here so spam robots reading the page source don't find the address. */
+{ const m = document.getElementById("mail"), to = ["hi", "stoh.dev"].join("@"); m.href = "mailto:" + to; m.textContent = to; }
+</script>
+</body></html>
